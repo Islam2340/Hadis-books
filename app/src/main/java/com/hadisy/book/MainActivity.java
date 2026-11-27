@@ -4,6 +4,7 @@ import android.app.Activity;
 import android.content.ClipData;
 import android.content.ClipboardManager;
 import android.content.Context;
+import android.content.Intent;
 import android.net.Uri;
 import android.os.Bundle;
 import android.webkit.JavascriptInterface;
@@ -27,6 +28,14 @@ public class MainActivity extends Activity {
         @JavascriptInterface public void copy(String t) {
             ClipboardManager c = (ClipboardManager) getSystemService(Context.CLIPBOARD_SERVICE);
             c.setPrimaryClip(ClipData.newPlainText("text", t));
+        }
+        @JavascriptInterface public void share(String t) {
+            runOnUiThread(() -> {
+                Intent i = new Intent(Intent.ACTION_SEND);
+                i.setType("text/plain");
+                i.putExtra(Intent.EXTRA_TEXT, t);
+                startActivity(Intent.createChooser(i, "Поделиться хадисом"));
+            });
         }
     }
 

@@ -8,8 +8,8 @@ button{font:inherit;font-size:15px;border:1px solid var(--b);background:var(--c)
 <h1>Хадисы и книги</h1>
 <input id="q" type="search" placeholder="Поиск по обеим частям…"><button id="sm">≈ по описанию</button> <button id="rb">🔀 Случайный хадис</button>
 <div id="out"></div>
-<div id="parts"><a class="p" href="part1.html"><b>Часть 1</b>Хадисы, предания, сборники<br><small>600 книг, 13 разделов, 30 562 записи</small></a>
-<a class="p" href="part2.html"><b>Часть 2</b>Большие книги и тафсиры<br><small>52 книги, 45 851 запись</small></a></div>
+<div id="parts"><a class="p" href="part1.html"><b>Часть 1</b>Хадисы, предания, сборники<br><small>600 книг, 12 разделов, 25 002 записи</small></a>
+<a class="p" href="part2.html"><b>Часть 2</b>Большие книги и тафсиры<br><small>52 книги, 8 разделов, 39 831 запись</small></a></div>
 <p style="text-align:center"><small id="ver"></small></p>
 <script>
 const P=["part1.html","part2.html"],$=i=>document.getElementById(i),esc=s=>s.replace(/[&<>]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;"}[c]));let SEM=null;const SEMP=(window.Android||/[?&]sem/.test(location.search))?import('./sem.js').then(x=>SEM=x).catch(()=>{}):Promise.resolve();let ready=null,id=0,MODE=0,tt;
