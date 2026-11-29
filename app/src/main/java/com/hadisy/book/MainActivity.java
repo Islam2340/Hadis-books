@@ -47,22 +47,18 @@ public class MainActivity extends Activity {
     static String stripHtml(String html) {
         if (html == null) return "";
         String pre = html
-            .replaceAll("(?i)<br\s*/?>", "
-")
-            .replaceAll("(?i)</p>", "
-")
-            .replaceAll("(?i)</div>", "
-");
+            .replaceAll("(?i)<br\\s*/?>", "\n")
+            .replaceAll("(?i)</p>", "\n")
+            .replaceAll("(?i)</div>", "\n");
         String txt;
         if (Build.VERSION.SDK_INT >= 24) {
             txt = Html.fromHtml(pre, Html.FROM_HTML_MODE_LEGACY).toString();
         } else {
             txt = Html.fromHtml(pre).toString();
         }
-        return txt.replace(' ', ' ')
-            .replaceAll("[ \t]+", " ")
-            .replaceAll("\n\s*\n+", "
-")
+        return txt.replace('\u00A0', ' ')
+            .replaceAll("[ \\t]+", " ")
+            .replaceAll("\\n\\s*\\n+", "\n")
             .trim();
     }
 
@@ -89,8 +85,7 @@ public class MainActivity extends Activity {
         StringBuilder sb = new StringBuilder();
         try (BufferedReader br = new BufferedReader(new InputStreamReader(c.getInputStream(), StandardCharsets.UTF_8))) {
             String line;
-            while ((line = br.readLine()) != null) sb.append(line).append('
-');
+            while ((line = br.readLine()) != null) sb.append(line).append('\n');
         }
         return sb.toString();
     }
