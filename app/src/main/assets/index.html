@@ -28,8 +28,8 @@ mark{background:var(--h);color:inherit}.src{color:var(--m);font-size:13px;margin
 <div id="upb" style="display:none;background:var(--sb);border:1px solid var(--a);border-radius:12px;padding:10px 12px;margin:0 0 10px;font-size:14px"></div>
 <input id="q" type="search" placeholder="Быстрый поиск по обеим частям…">
 <div class="bar"><button id="sm">≈ по описанию</button><button id="ws">🌐 В сети</button><button id="rb">🔀 Случайный</button><button id="cl" style="display:none">✕ Сбросить</button></div>
-<div id="out"></div>
 <div id="wout"></div>
+<div id="out"></div>
 <div id="parts">
 <a class="p" href="part1.html"><b>Часть 1</b>Хадисы, предания, сборники<br><small>600 книг, 12 разделов, 25 002 записи</small></a>
 <a class="p" href="part2.html"><b>Часть 2</b>Большие книги и тафсиры<br><small>52 книги, 8 разделов, 39 831 запись</small></a>
@@ -218,9 +218,11 @@ function cpWeb(i){const x=WEB_ITEMS[i];if(!x)return;const t=(x.title?x.title+"\n
 
 async function searchWeb(){
   const q=$("q").value.trim();
-  if(!q){toast("Введите запрос в строку поиска");$("q").focus();return}
+  if(!q){toast("Сначала введите запрос в строку поиска");$("q").focus();return}
   $("parts").style.display="none";$("cl").style.display="";
-  $("wout").innerHTML="<p class='st'>🌐 Ищу в онлайн-базах хадисов…</p>";
+  const enc=encodeURIComponent(q),encY=encodeURIComponent("хадис "+q);
+  $("wout").innerHTML=`<div class="wbox"><b>🌐 Ищу в онлайн-базах хадисов…</b><div class="bar" style="margin:6px 0 0"><button onclick="openExt('https://yandex.ru/search/?text=${encY}')">Открыть в Яндексе</button><button onclick="openExt('https://hadis.uk/?s=${enc}')">hadis.uk</button></div></div>`;
+  window.scrollTo(0,0);
   const myId="w"+(++webSeq);
   if(window.Android&&Android.webSearch){
     Android.webSearch(q,myId);
@@ -357,33 +359,52 @@ setTimeout(()=>ensureData().catch(()=>{}),250);
 if(window.Android&&Android.version)$('ver').textContent='Версия '+Android.version();
 
 const REPO="Islam2340/Hadis-books";
-async function checkUpd(manual){
+let updSeq=0,updManual=false;
+function handleUpdData(j,manual){
   const box=$("upb");
+  const tag=(j.tag_name||"").trim();
+  const m=tag.match(/(\d+)$/);
+  const remoteVc=m?parseInt(m[1],10):0;
+  const curVc=(window.Android&&Android.versionCode)?Android.versionCode():0;
+  const asset=(j.assets||[]).find(a=>a.name&&a.name.endsWith(".apk"));
+  if(asset&&remoteVc>curVc){
+    box.style.display="block";
+    box.innerHTML=`<div><b>Доступно обновление ${esc(tag)}</b> <small>(у вас 1.${curVc})</small></div><div style="margin-top:6px;display:flex;gap:8px;align-items:center"><button id="doUpd" style="background:var(--a);color:#fff;border-color:var(--a)">Скачать и установить</button><button onclick="$('upb').style.display='none'">Позже</button></div>`;
+    $("doUpd").onclick=()=>{
+      if(window.Android&&Android.installUpdate){
+        box.innerHTML=`<div id="upst">Загрузка обновления: 0%</div>`;
+        Android.installUpdate(asset.browser_download_url);
+      }else{
+        location.href=asset.browser_download_url;
+      }
+    };
+  }else if(manual){
+    box.style.display="block";
+    box.innerHTML=`У вас последняя версия (1.${curVc}, на сервере ${esc(tag||"—")}). <button onclick="$('upb').style.display='none'" style="margin-left:8px;padding:3px 8px">Ок</button>`;
+  }
+}
+window.__updRes=(id,b64)=>{
+  if(id!=="u"+updSeq)return;
+  try{
+    const r=JSON.parse(decodeB64Utf8(b64));
+    if(r.ok&&r.data)handleUpdData(r.data,updManual);
+    else if(updManual){const box=$("upb");box.style.display="block";box.innerHTML=`Не удалось проверить обновление: ${esc(r.err||"ошибка сети")} <button onclick="$('upb').style.display='none'" style="margin-left:8px;padding:3px 8px">Ок</button>`}
+  }catch(e){
+    if(updManual){const box=$("upb");box.style.display="block";box.textContent="Ошибка: "+e}
+  }
+};
+async function checkUpd(manual){
+  const box=$("upb");updManual=!!manual;
   if(manual){box.style.display="block";box.textContent="Проверяю обновления…"}
+  const myId="u"+(++updSeq);
+  if(window.Android&&Android.checkUpdate){
+    Android.checkUpdate(REPO,myId);
+    return;
+  }
   try{
     const r=await fetch(`https://api.github.com/repos/${REPO}/releases/latest`,{cache:"no-store"});
-    if(!r.ok)throw new Error("нет релизов ("+r.status+")");
-    const j=await r.json();
-    const tag=(j.tag_name||"").trim();
-    const m=tag.match(/(\d+)$/);
-    const remoteVc=m?parseInt(m[1],10):0;
-    const curVc=(window.Android&&Android.versionCode)?Android.versionCode():0;
-    const asset=(j.assets||[]).find(a=>a.name&&a.name.endsWith(".apk"));
-    if(asset&&remoteVc>curVc){
-      box.style.display="block";
-      box.innerHTML=`<div><b>Доступно обновление ${esc(tag)}</b></div><div style="margin-top:6px;display:flex;gap:8px;align-items:center"><button id="doUpd" style="background:var(--a);color:#fff;border-color:var(--a)">Скачать и установить</button><button onclick="$('upb').style.display='none'">Позже</button></div>`;
-      $("doUpd").onclick=()=>{
-        if(window.Android&&Android.installUpdate){
-          box.innerHTML=`<div id="upst">Загрузка обновления: 0%</div>`;
-          Android.installUpdate(asset.browser_download_url);
-        }else{
-          location.href=asset.browser_download_url;
-        }
-      };
-    }else if(manual){
-      box.style.display="block";
-      box.innerHTML=`У вас последняя версия (${esc(tag||"актуальная")}). <button onclick="$('upb').style.display='none'" style="margin-left:8px;padding:3px 8px">Ок</button>`;
-    }
+    if(!r.ok)throw new Error("HTTP "+r.status);
+    handleUpdData(await r.json(),manual);
   }catch(e){
     if(manual){box.style.display="block";box.innerHTML=`Не удалось проверить обновление: ${esc(String(e.message||e))} <button onclick="$('upb').style.display='none'" style="margin-left:8px;padding:3px 8px">Ок</button>`}
   }
