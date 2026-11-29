@@ -56,6 +56,12 @@ body.sel .card[data-k]{padding-left:46px;position:relative}body.sel .card[data-k
 <div class="row"><button id="dm0" style="flex:1">В начало</button><button id="dm1" style="flex:1">В конец</button><button id="dmx" style="flex:1">Отмена</button></div>
 </div></div>
 
+<div id="gm" class="mod"><div class="box">
+<h3>Удалить с репозитория</h3>
+<p style="font-size:14px;color:var(--m);margin:0 0 10px">Список удалённых текстов и склеек отправится в GitHub, и сборщик сам вырежет их из базы навсегда.</p>
+<div class="fld"><label>GitHub Token (сохранится на телефоне)</label><input id="ghtok" type="password" placeholder="ghp_... или github_pat_..."></div>
+<div class="row"><button id="ghgo" onclick="sendPurge()" style="flex:1;background:var(--a);color:#fff;border-color:var(--a)">Отправить в GitHub</button><button onclick="closeMod('gm')" style="flex:1">Отмена</button></div>
+</div></div>
 <div id="am" class="mod"><div class="box">
 <h3>Добавить в библиотеку</h3>
 <div class="tabs"><button id="tabH" class="on" onclick="setAddTab(0)">＋ Хадис</button><button id="tabB" onclick="setAddTab(1)">＋ Книга</button></div>
@@ -314,6 +320,39 @@ function undo(){
 function restore(k){const[a,b,c]=k.split(".").map(Number);DELS.delete(ORIG_H[a][b][c]);DELS.delete(th(get(k)));saveDel();scanDel();const el=m.querySelector(`.card[data-k="${k}"]`);if(el)el.remove()}
 function delBook(si,bj){const n=D[si].b[bj].n;if(!confirm(`Скрыть книгу «${n}» в корзину?`))return;DELB.add(n);saveDel();toast("Книга в корзине",false);nav("#sec-"+si)}
 function restoreBook(n){DELB.delete(n);saveDel();route()}
+
+let purgeSeq=0;
+function openPurgeMod(){
+  $("ghtok").value=localStorage.getItem("gh_token")||"";
+  $("gm").style.display="flex";
+}
+window.__purgeRes=(id,b64)=>{
+  if(id!=="p"+purgeSeq)return;
+  const btn=$("ghgo");if(btn){btn.disabled=false;btn.textContent="Отправить в GitHub"}
+  try{
+    const r=JSON.parse(decodeB64Utf8(b64));
+    if(r.ok){
+      closeMod("gm");
+      toast("Отправлено! GitHub очистит базу и соберёт новый APK",false);
+    }else{
+      toast("Ошибка GitHub: "+(r.err||"не удалось"),false);
+    }
+  }catch(e){toast("Ошибка: "+e,false)}
+};
+function sendPurge(){
+  const tok=$("ghtok").value.trim();
+  if(!tok){toast("Вставьте GitHub Token",false);return}
+  try{localStorage.setItem("gh_token",tok)}catch(e){}
+  const payload=JSON.stringify({part:+PNUM,hashes:[...DELS],books:[...DELB],merges:MRG});
+  const btn=$("ghgo");if(btn){btn.disabled=true;btn.textContent="Отправляю…"}
+  const myId="p"+(++purgeSeq);
+  if(window.Android&&Android.pushPurge){
+    Android.pushPurge("Islam2340/Hadis-books",tok,payload,myId);
+  }else{
+    toast("Отправка доступна только в Android-приложении",false);
+    if(btn){btn.disabled=false;btn.textContent="Отправить в GitHub"}
+  }
+}
 function copyPurge(){const j=JSON.stringify({part:+PNUM,hashes:[...DELS],books:[...DELB],merges:MRG});window.Android?Android.copy(j):navigator.clipboard&&navigator.clipboard.writeText(j);toast("Список для чистки и склейки скопирован",false)}
 function updBar(){$("sb").style.display=SEL?"flex":"none";$("sc").textContent="Выбрано: "+SELSET.size;$("smg").style.display=SELSET.size>=2?"":"none"}
 
@@ -534,7 +573,7 @@ function route(keep){
   if(h=="#rnd"){const k=randKey();CUR_HEAD=`<h2>Случайный хадис</h2>`;m.innerHTML=CUR_HEAD+card(get(k),...k.split("."),null)+`<button style="width:100%" onclick="route()">Ещё один</button>`;CUR_ITEMS=[k];return}
   if(h=="#trash"){
     const ks=trashRecs(),bks=[...DELB],mCnt=Object.keys(MRG).length;
-    CUR_HEAD=`<h2>Корзина (${ks.length} зап., ${bks.length} книг${mCnt?`, ${mCnt} склеек`:""})</h2>`+((ks.length||bks.length||mCnt)?`<div class="bkbar"><button onclick="copyPurge()">📋 Скопировать список для чистки</button>${(ks.length||bks.length)?`<button onclick="DELS.clear();DELB.clear();saveDel();scanDel();route()">Восстановить всё</button>`:""}</div>`:"<p>Пусто.</p>");
+    CUR_HEAD=`<h2>Корзина (${ks.length} зап., ${bks.length} книг${mCnt?`, ${mCnt} склеек`:""})</h2>`+((ks.length||bks.length||mCnt)?`<div class="bkbar"><button onclick="openPurgeMod()" style="background:var(--a);color:#fff;border-color:var(--a)">☁️ Удалить с репозитория</button><button onclick="copyPurge()">📋 Скопировать</button>${(ks.length||bks.length)?`<button onclick="DELS.clear();DELB.clear();saveDel();scanDel();route()">Восстановить всё</button>`:""}</div>`:"<p>Пусто.</p>");
     let bkHtml=bks.map(n=>`<div class="card it"><span>📕 ${esc(n)}</span><button onclick="restoreBook('${esc(n).replace(/'/g,"\\'")}')">Восстановить</button></div>`).join("");
     m.innerHTML=CUR_HEAD+bkHtml;list(ks,null);return;
   }
@@ -589,7 +628,7 @@ history.replaceState({b:1},"",H);history.pushState({a:1},"",H);
 let EX=0;
 
 function handleBack(){
-  for(const id of ["dm","am","ov"]){if($(id).style.display==="flex"){closeMod(id);return}}
+  for(const id of ["dm","am","gm","ov"]){if($(id).style.display==="flex"){closeMod(id);return}}
   if(SEL){$("sl").click();return}
   if(/^#(rec|from|book)-/.test(H)){
     if(SAVED_STACK.length){restoreSaved(SAVED_STACK.pop());return}
