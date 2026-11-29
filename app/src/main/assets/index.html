@@ -1,30 +1,222 @@
 <!DOCTYPE html><html lang="ru"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Хадисы и книги</title>
-<style>:root{--bg:#f6efe0;--c:#fffaf0;--t:#2b2118;--m:#8a7a66;--b:#e3d6bd;--h:#ffe08a}@media(prefers-color-scheme:dark){:root{--bg:#1d1a16;--c:#272320;--t:#e8dfd0;--m:#a09585;--b:#3a342c;--h:#6b5200}}
-body{margin:0;background:var(--bg);color:var(--t);font:17px/1.6 Georgia,serif;padding:14px;max-width:760px;margin:auto}h1{font-size:21px;margin:4px 0 10px}
-.p{display:block;background:var(--c);border:1px solid var(--b);border-radius:14px;padding:14px;margin:10px 0;color:inherit;text-decoration:none}.p b{display:block;font-size:18px}small{color:var(--m)}
-input{width:100%;box-sizing:border-box;padding:10px 12px;font:inherit;font-size:16px;border:1px solid var(--b);border-radius:10px;background:var(--c);color:var(--t)}
-button{font:inherit;font-size:15px;border:1px solid var(--b);background:var(--c);color:var(--t);border-radius:10px;padding:7px 10px;margin:8px 0}
-.card{background:var(--c);border:1px solid var(--b);border-radius:12px;padding:12px 14px;margin:0 0 10px;white-space:pre-wrap}mark{background:var(--h);color:inherit}.src{color:var(--m);font-size:13px;margin-top:6px}</style></head><body>
-<h1>Хадисы и книги</h1>
-<input id="q" type="search" placeholder="Поиск по обеим частям…"><button id="sm">≈ по описанию</button> <button id="rb">🔀 Случайный хадис</button>
+<style>
+:root{--bg:#f6efe0;--c:#fffaf0;--t:#2b2118;--m:#7c6d5a;--a:#9a5b25;--b:#e3d6bd;--h:#ffe08a;--sb:#efe5d0}
+body.s{--bg:#ede0c8;--c:#f5ebd6;--t:#302317;--m:#75634f;--a:#8b4d1d;--b:#d7c4a3;--h:#f2cf78;--sb:#e5d5b7}
+body.d{--bg:#1d1a16;--c:#272320;--t:#e8dfd0;--m:#a09585;--a:#e0a060;--b:#3a342c;--h:#6b5200;--sb:#2f2a24}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--t);font:var(--fs,17px)/1.65 Literata,Georgia,serif;padding:14px;max-width:760px;margin:auto}
+.top{display:flex;align-items:center;gap:6px;margin-bottom:10px}
+h1{font-size:20px;margin:0;flex:1}
+.p{display:block;background:var(--c);border:1px solid var(--b);border-radius:14px;padding:14px;margin:10px 0;color:inherit;text-decoration:none}
+.p b{display:block;font-size:18px;margin-bottom:2px}small{color:var(--m)}
+input{width:100%;padding:10px 12px;font:inherit;font-size:16px;border:1px solid var(--b);border-radius:10px;background:var(--c);color:var(--t)}
+button{font:inherit;font-size:14px;border:1px solid var(--b);background:var(--c);color:var(--t);border-radius:10px;padding:7px 10px;cursor:pointer}
+.bar{display:flex;gap:6px;margin:8px 0;flex-wrap:wrap}
+.card{background:var(--c);border:1px solid var(--b);border-radius:12px;padding:13px 15px;margin:0 0 10px;white-space:pre-wrap}
+.h-nar{color:var(--m);font-size:.92em;font-style:italic;margin-bottom:4px;display:block}
+.h-src{display:inline-block;margin-top:6px;padding:2px 8px;border-radius:7px;background:var(--sb);color:var(--m);font-size:13px}
+mark{background:var(--h);color:inherit}.src{color:var(--m);font-size:13px;margin-top:7px}
+.act{display:flex;gap:6px;margin-top:8px;flex-wrap:wrap}.act button{padding:5px 10px;font-size:13px}
+.st{color:var(--m);font-size:14px;margin:6px 0 10px}
+</style></head><body>
+<div class="top"><h1>Хадисы и книги</h1><button id="fz">Аа</button><button id="th">◐</button></div>
+<input id="q" type="search" placeholder="Быстрый поиск по обеим частям…">
+<div class="bar"><button id="sm">≈ по описанию</button><button id="rb">🔀 Случайный хадис</button><button id="cl" style="display:none">✕ Сбросить</button></div>
 <div id="out"></div>
-<div id="parts"><a class="p" href="part1.html"><b>Часть 1</b>Хадисы, предания, сборники<br><small>600 книг, 12 разделов, 25 002 записи</small></a>
-<a class="p" href="part2.html"><b>Часть 2</b>Большие книги и тафсиры<br><small>52 книги, 8 разделов, 39 831 запись</small></a></div>
+<div id="parts">
+<a class="p" href="part1.html"><b>Часть 1</b>Хадисы, предания, сборники<br><small>600 книг, 12 разделов, 25 002 записи</small></a>
+<a class="p" href="part2.html"><b>Часть 2</b>Большие книги и тафсиры<br><small>52 книги, 8 разделов, 39 831 запись</small></a>
+</div>
 <p style="text-align:center"><small id="ver"></small></p>
 <script>
-const P=["part1.html","part2.html"],$=i=>document.getElementById(i),esc=s=>s.replace(/[&<>]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;"}[c]));let SEM=null;const SEMP=(window.Android||/[?&]sem/.test(location.search))?import('./sem.js').then(x=>SEM=x).catch(()=>{}):Promise.resolve();let ready=null,id=0,MODE=0,tt;
+const P=["part1.html","part2.html"],DF=["data1.json.gz","data2.json.gz"],VF=["vectors1.bin","vectors2.bin"];
+const $=i=>document.getElementById(i),esc=s=>s.replace(/[&<>]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;"}[c]));
+const norm=s=>s.toLowerCase().replace(/ё/g,"е");
 const st=w=>w.length>5?w.slice(0,w.length-2):w.length>3?w.slice(0,w.length-1):w;
-function load(){if(ready)return ready;return ready=Promise.all(P.map(p=>new Promise(ok=>{const f=document.createElement("iframe");f.style.display="none";f.src=p;document.body.appendChild(f);const h=e=>{if(e.source===f.contentWindow&&e.data&&e.data.t=="ready"){removeEventListener("message",h);ok(f)}};addEventListener("message",h)})))}
-function ask(f,q,mode,vec,rnd){return new Promise(ok=>{const my=++id,h=e=>{if(e.source===f.contentWindow&&e.data&&e.data.id==my){removeEventListener("message",h);ok(e.data)}};addEventListener("message",h);f.contentWindow.postMessage({t:"q",q,mode,id:my,vec,rnd},"*")})}
-async function go(){const q=$("q").value.trim();$("parts").style.display=q?"none":"";if(!q){$("out").innerHTML="";return}$("out").innerHTML="<p>Ищу… (в первый раз до 30 секунд)</p>";
-const fs=await load();await SEMP;let vec=null;if(MODE&&SEM){try{vec=Array.from(await SEM.embed(q))}catch(e){SEM=null}}const rs=await Promise.all(fs.map(f=>ask(f,q,MODE,vec)));if($("q").value.trim()!=q)return;let it=[];rs.forEach((r,p)=>r.items.forEach(x=>it.push({...x,p})));if(MODE)it.sort((a,b)=>b.sc-a.sc);it=it.slice(0,60);
-const re=new RegExp("("+q.split(/\s+/).filter(w=>w.length>2).map(w=>st(w.toLowerCase()).replace(/[.*+?^${}()|[\]\\]/g,"\\$&")).join("|")+")[а-яёa-z]*","gi");
-$("out").innerHTML=`<p>Найдено: часть 1 — ${rs[0].n}, часть 2 — ${rs[1].n}</p>`+it.map(x=>`<div class="card"><div style="cursor:pointer" onclick="openR(${x.p},'${x.k}')">${esc(x.x).replace(re,"<mark>$&</mark>")}</div><div class="src">Часть ${x.p+1} · ${esc(x.s)} · ${esc(x.b)}</div><button onclick="openR(${x.p},'${x.k}')">Открыть в книге</button></div>`).join("")}
-function openR(p,k){try{sessionStorage.setItem("fromIdx","1");const q=$("q").value.trim();if(q){sessionStorage.setItem("gq",q);sessionStorage.setItem("gm",MODE?"1":"0")}}catch(e){}location.href=P[p]+"#rec-"+k.split(".").join("-")}
-async function rnd(){$("q").value="";$("parts").style.display="none";$("out").innerHTML="<p>Загружаю…</p>";const fs=await load(),r=await ask(fs[0],"",0,null,true),x=r.items[0];
-$("out").innerHTML=`<div class="card"><div>${esc(x.x)}</div><div class="src">${esc(x.s)} · ${esc(x.b)}</div><button onclick="openR(0,'${x.k}')">Открыть в книге</button></div><button onclick="rnd()">Ещё один</button> <button onclick="$('out').innerHTML='';$('parts').style.display=''">Закрыть</button>`}
+const RE_SRC=/^[\(\[\s]*((этот\s+)?хадис\s+(прив[её]л|передал|согласован|достовер)|передал[иа]?\b|передано\s+(в|из)\b|прив[её]л[иа]?\b|(аль-|ан-|ат-)?(бухари|муслим|тирмизи|абу\s+дауд|насаи|ибн\s+маджа|ахмад|табарани|байхаки|хаким|дарими|альбани)\b|бихар|аль-кафи|нахдж|мизан|см\.\s|источник|сахих|достоверный|согласованный|муттафакун|сб\.\s*х\.)/i;
+const STOP=new Set("что как это где когда про там был была были его они для или чтобы кто мне такой такая такие которые который которая есть будет только если уже еще очень можно нужно помню вроде какой какая какие кажется говорилось говорил говорится того этого этой этом тому всех всем все свои своих при над под без чем ждет ему ней них ним тех тот эта эти себя себе нас вас нам вам быть бы же ли ни не да нет".split(" "));
+const SYN=[["молитва","намаз","салят"],["пост","ураза","сиям","рамадан"],["милостыня","садака","закят"],["смерть","умер","кончина","могила"],["жена","супруга","женщина"],["муж","супруг"],["дети","ребенок","сын","дочь"],["родители","мать","отец","мама"],["ад","огонь","геенна","джаханнам"],["рай","джанна"],["богатство","деньги","имущество","достаток"],["бедность","нищета","бедняк"],["гнев","злость","ярость"],["ложь","обман","лжец"],["сосед","соседи"],["пророк","посланник"],["знание","наука","ученый"],["терпение","стойкость","сабр"],["прощение","покаяние","тауба"],["клевета","сплетня","злословие"],["паломничество","хадж"],["война","битва","сражение","джихад"]];
+
+let fs=+(localStorage.getItem("hadis_fs")||2),tmIdx=+(localStorage.getItem("hadis_th")||0);
+function applyPrefs(){document.body.classList.remove("s","d");if(tmIdx==1)document.body.classList.add("s");else if(tmIdx==2)document.body.classList.add("d");document.body.style.setProperty("--fs",[15,17,20][fs-1]+"px")}
+applyPrefs();
+$("th").onclick=()=>{tmIdx=(tmIdx+1)%3;try{localStorage.setItem("hadis_th",tmIdx)}catch(e){}applyPrefs()};
+$("fz").onclick=()=>{fs=fs%3+1;try{localStorage.setItem("hadis_fs",fs)}catch(e){}applyPrefs()};
+
+let SEM=null;
+const SEMP=(window.Android||/[?&]sem/.test(location.search))?import('./sem.js').then(x=>SEM=x).catch(()=>{}):Promise.resolve();
+let IDX=null,LOADP=null,VECS=[null,null],MODE=0,tt,curItems=[],curLimit=60,curRe=null,curCounts=[0,0],isRnd=false;
+
+function thash(t){let a=5381,b=0;const n=Math.min(t.length,300);for(let i=0;i<n;i++){const c=t.charCodeAt(i);a=((a<<5)+a+c)|0;b=(Math.imul(b,31)+c)|0}return(a>>>0).toString(36)+(b>>>0).toString(36)+t.length}
+function getDels(p){try{return new Set(JSON.parse(localStorage.getItem("del"+(p+1))||"[]"))}catch(e){return new Set()}}
+
+async function loadPartData(p){
+  const resp=await fetch(DF[p]);
+  const r=await new Response(resp.body.pipeThrough(new DecompressionStream("gzip"))).json();
+  const dels=getDels(p),arr=[];
+  r.s.forEach((S,si)=>S.b.forEach((B,bj)=>B.r.forEach((t,i)=>{
+    arr.push({p,k:si+"."+bj+"."+i,s:S.n,b:B.n,t,l:norm(t),hid:dels.size?dels.has(thash(t)):false});
+  })));
+  return arr;
+}
+function ensureData(){
+  if(IDX)return Promise.resolve(IDX);
+  if(!LOADP)LOADP=Promise.all([loadPartData(0),loadPartData(1)]).then(res=>IDX=res);
+  return LOADP;
+}
+async function loadVec(p){
+  if(VECS[p])return VECS[p];
+  const b=await(await fetch(VF[p])).arrayBuffer(),dv=new DataView(b),N=dv.getUint32(0,true),Dm=dv.getUint32(4,true);
+  return VECS[p]={N,Dm,sc:new Float32Array(b,8,N),q:new Int8Array(b,8+4*N,N*Dm)};
+}
+
+function fmtSnip(t,re){
+  const s=t.length>650?t.slice(0,650)+"…":t;
+  const hi=x=>re?esc(x).replace(re,"<mark>$&</mark>"):esc(x);
+  const lines=s.split("\n");
+  if(lines.length===1)return hi(s);
+  let nar="",src="",mid=lines.slice();
+  if(mid.length>1&&mid[0].length<260&&mid[0].trim().endsWith(":"))nar=`<span class="h-nar">${hi(mid.shift())}</span>`;
+  if(mid.length>1&&mid[mid.length-1].length<230&&RE_SRC.test(mid[mid.length-1]))src=`<div class="h-src">${hi(mid.pop())}</div>`;
+  return nar+hi(mid.join("\n"))+src;
+}
+
+function rankFallback(q,parts){
+  const words=[];q.split(/\s+/).forEach(w=>{w=norm(w).replace(/[^а-яa-z\-]/g,"");if(w.length>=3&&!STOP.has(w))words.push(w)});
+  if(!words.length)return{items:[],counts:[0,0]};
+  const terms=[];words.forEach((w,wi)=>{const s=st(w);if(s.length<4&&!SYN.some(g=>g.some(x=>st(x)===s)))return;terms.push([s,1,wi]);SYN.forEach(g=>{if(g.some(x=>st(x)===s))g.forEach(x=>{const t=st(x);if(t!==s)terms.push([t,.6,wi])})})});
+  const df=terms.map(()=>0),cand=[],counts=[0,0];let N=0;
+  parts.forEach((arr,p)=>arr.forEach(x=>{
+    if(x.hid)return;N++;let hs=null;
+    terms.forEach((T,ti)=>{const pos=x.l.indexOf(T[0]);if(pos<0)return;let c=1;for(let j=x.l.indexOf(T[0],pos+1);j>=0&&c<3;j=x.l.indexOf(T[0],j+1))c++;(hs=hs||[]).push([ti,c]);df[ti]++});
+    if(hs){cand.push([x,hs]);counts[p]++}
+  }));
+  const sco=cand.map(([x,hs])=>{let v=0;const W=new Set;hs.forEach(([ti,c])=>{const T=terms[ti];v+=T[1]*Math.log(1+N/df[ti])*(1+.3*(c-1));W.add(T[2])});return[x,v*Math.pow(.3+W.size/words.length,2)/Math.pow(1+x.l.length/1500,.3)]}).sort((a,b)=>b[1]-a[1]).slice(0,200);
+  return{items:sco.map(a=>a[0]),counts};
+}
+
+function renderResults(){
+  const sl=curItems.slice(0,curLimit);
+  const head=`<div class="st">Найдено: часть 1 — ${curCounts[0]}, часть 2 — ${curCounts[1]}${MODE?" (по смыслу)":""}</div>`;
+  const cards=sl.map(x=>`<div class="card"><div style="cursor:pointer" onclick="openR(${x.p},'${x.k}')">${fmtSnip(x.t,curRe)}</div><div class="src">Часть ${x.p+1} · ${esc(x.s)} · ${esc(x.b)}</div><div class="act"><button onclick="openR(${x.p},'${x.k}')">Открыть в книге</button></div></div>`).join("");
+  const more=curItems.length>sl.length?`<button id="mo" style="width:100%;margin-bottom:16px">Показать ещё (${curItems.length-sl.length})</button>`:"";
+  $("out").innerHTML=head+cards+more;
+  const mo=$("mo");if(mo)mo.onclick=()=>{curLimit+=60;renderResults()};
+}
+
+async function go(restoreState){
+  const q=$("q").value.trim();isRnd=false;
+  $("parts").style.display=q?"none":"";
+  $("cl").style.display=q?"":"none";
+  if(!q){$("out").innerHTML="";curItems=[];return}
+  if(!IDX)$("out").innerHTML="<p class='st'>Загрузка базы…</p>";
+  const parts=await ensureData();
+  if($("q").value.trim()!=q)return;
+  if(!restoreState)curLimit=60;
+  const ws=q.split(/\s+/).filter(Boolean);
+  const qs=ws.map(w=>st(norm(w)));
+  const hiWords=ws.filter(w=>w.length>2).map(w=>st(norm(w)).replace(/[.*+?^${}()|[\]\\]/g,"\\$&").replace(/е/g,"[её]"));
+  curRe=hiWords.length?new RegExp("("+hiWords.join("|")+")[а-яёa-z]*","gi"):null;
+
+  if(MODE){
+    await SEMP;
+    let usedSem=false;
+    if(SEM){
+      try{
+        if(!VECS[0])$("out").innerHTML="<p class='st'>Ищу по смыслу…</p>";
+        const qv=Array.from(await SEM.embed(q));
+        if($("q").value.trim()!=q)return;
+        const [v0,v1]=await Promise.all([loadVec(0),loadVec(1)]);
+        const scored=[],cnt=[0,0];
+        [v0,v1].forEach((v,p)=>{
+          const arr=parts[p];if(arr.length!==v.N)throw new Error("mismatch");
+          const Dm=v.Dm;
+          for(let n=0;n<v.N;n++){
+            if(arr[n].hid)continue;
+            let d=0;const o=n*Dm;for(let j=0;j<Dm;j++)d+=qv[j]*v.q[o+j];
+            scored.push([arr[n],d*v.sc[n]]);
+          }
+        });
+        scored.sort((a,b)=>b[1]-a[1]);
+        const top=scored.slice(0,180);
+        curItems=top.map(a=>{cnt[a[0].p]++;return a[0]});
+        curCounts=cnt;usedSem=true;
+      }catch(e){SEM=null}
+    }
+    if(!usedSem){
+      const rf=rankFallback(q,parts);
+      curItems=rf.items;curCounts=rf.counts;
+    }
+  }else{
+    const res=[],cnt=[0,0];
+    parts.forEach((arr,p)=>{
+      for(let i=0;i<arr.length;i++){
+        const x=arr[i];if(x.hid)continue;
+        let ok=true;for(let j=0;j<qs.length;j++){if(x.l.indexOf(qs[j])<0){ok=false;break}}
+        if(ok){cnt[p]++;if(res.length<600)res.push(x)}
+      }
+    });
+    curItems=res;curCounts=cnt;
+  }
+  renderResults();
+  if(restoreState&&restoreState.y>0){
+    requestAnimationFrame(()=>requestAnimationFrame(()=>window.scrollTo(0,restoreState.y)));
+  }
+}
+
+function openR(p,k){
+  try{
+    sessionStorage.setItem("fromIdx","1");
+    const q=$("q").value.trim();
+    if(q){
+      sessionStorage.setItem("idx_state",JSON.stringify({q,mode:MODE?1:0,limit:curLimit,y:window.scrollY}));
+    }else{
+      sessionStorage.removeItem("idx_state");
+    }
+  }catch(e){}
+  location.href=P[p]+"#rec-"+k.split(".").join("-");
+}
+
+async function rnd(){
+  $("q").value="";isRnd=true;$("parts").style.display="none";$("cl").style.display="";
+  if(!IDX)$("out").innerHTML="<p class='st'>Загрузка…</p>";
+  const parts=await ensureData();
+  const arr=parts[0];let x=arr[0];
+  for(let t=0;t<40;t++){const c=arr[Math.floor(Math.random()*arr.length)];if(!c.hid){x=c;break}}
+  $("out").innerHTML=`<div class="card"><div>${fmtSnip(x.t,null)}</div><div class="src">${esc(x.s)} · ${esc(x.b)}</div><div class="act"><button onclick="openR(0,'${x.k}')">Открыть в книге</button></div></div><div class="bar"><button onclick="rnd()">Ещё один</button><button onclick="clearView()">Закрыть</button></div>`;
+}
+
+function clearView(){
+  $("q").value="";isRnd=false;curItems=[];$("out").innerHTML="";$("parts").style.display="";$("cl").style.display="none";
+  try{sessionStorage.removeItem("idx_state")}catch(e){}
+}
+
 $("rb").onclick=rnd;
-$("q").oninput=()=>{clearTimeout(tt);tt=setTimeout(go,400)};$("sm").onclick=()=>{MODE=!MODE;$("sm").style.background=MODE?"var(--h)":"";$("q").placeholder=MODE?"Опишите своими словами, что помните…":"Поиск по обеим частям…";go()};
-try{const gq=sessionStorage.getItem("gq");if(gq){sessionStorage.removeItem("gq");$("q").value=gq;if(sessionStorage.getItem("gm")=="1"){MODE=1;$("sm").style.background="var(--h)"}go()}}catch(e){}
+$("cl").onclick=clearView;
+$("q").oninput=()=>{clearTimeout(tt);tt=setTimeout(()=>go(false),180)};
+$("sm").onclick=()=>{MODE=!MODE;$("sm").style.background=MODE?"var(--h)":"";$("q").placeholder=MODE?"Опишите своими словами, что помните…":"Быстрый поиск по обеим частям…";if($("q").value.trim())go(false)};
+
+window.__onBack=()=>{
+  if($("q").value.trim()||isRnd){clearView();return}
+  if(window.Android)Android.exit();
+};
+
+// Restore previous search & exact scroll position when returning from a hadith
+try{
+  const raw=sessionStorage.getItem("idx_state");
+  if(raw){
+    sessionStorage.removeItem("idx_state");
+    const st=JSON.parse(raw);
+    if(st&&st.q){
+      $("q").value=st.q;
+      if(st.mode){MODE=1;$("sm").style.background="var(--h)";$("q").placeholder="Опишите своими словами, что помните…"}
+      if(st.limit)curLimit=st.limit;
+      go(st);
+    }
+  }
+}catch(e){}
+
+// Preload database in background for instant first search
+setTimeout(()=>ensureData().catch(()=>{}),250);
 if(window.Android&&Android.version)$('ver').textContent='Версия '+Android.version();
 </script></body></html>
