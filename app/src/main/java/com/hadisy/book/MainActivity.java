@@ -203,6 +203,83 @@ public class MainActivity extends Activity {
                 }
             });
         }
+        @JavascriptInterface public void pushPurge(String repo, String token, String jsonPayload, String cbId) {
+            new Thread(() -> {
+                JSONObject res = new JSONObject();
+                try {
+                    String apiUrl = "https://api.github.com/repos/" + repo + "/contents/tools/purge_list.json";
+                    String sha = null;
+                    try {
+                        URL u0 = new URL(apiUrl);
+                        HttpURLConnection c0 = (HttpURLConnection) u0.openConnection();
+                        c0.setConnectTimeout(10000);
+                        c0.setReadTimeout(12000);
+                        c0.setRequestProperty("Authorization", "Bearer " + token);
+                        c0.setRequestProperty("Accept", "application/vnd.github+json");
+                        c0.setRequestProperty("User-Agent", "HadisApp");
+                        if (c0.getResponseCode() == 200) {
+                            StringBuilder sb0 = new StringBuilder();
+                            try (BufferedReader br0 = new BufferedReader(new InputStreamReader(c0.getInputStream(), StandardCharsets.UTF_8))) {
+                                String ln;
+                                while ((ln = br0.readLine()) != null) sb0.append(ln);
+                            }
+                            sha = new JSONObject(sb0.toString()).optString("sha", null);
+                        }
+                        c0.disconnect();
+                    } catch (Exception ignored) {}
+
+                    JSONObject body = new JSONObject();
+                    body.put("message", "Purge list from app");
+                    body.put("content", Base64.encodeToString(jsonPayload.getBytes(StandardCharsets.UTF_8), Base64.NO_WRAP));
+                    if (sha != null && !sha.isEmpty()) body.put("sha", sha);
+
+                    URL u = new URL(apiUrl);
+                    HttpURLConnection c = (HttpURLConnection) u.openConnection();
+                    c.setRequestMethod("PUT");
+                    c.setDoOutput(true);
+                    c.setConnectTimeout(15000);
+                    c.setReadTimeout(20000);
+                    c.setRequestProperty("Authorization", "Bearer " + token);
+                    c.setRequestProperty("Accept", "application/vnd.github+json");
+                    c.setRequestProperty("Content-Type", "application/json; charset=utf-8");
+                    c.setRequestProperty("User-Agent", "HadisApp");
+                    byte[] outBytes = body.toString().getBytes(StandardCharsets.UTF_8);
+                    try (OutputStream os = c.getOutputStream()) {
+                        os.write(outBytes);
+                    }
+                    int code = c.getResponseCode();
+                    if (code >= 200 && code < 300) {
+                        res.put("ok", true);
+                    } else {
+                        String errTxt = "HTTP " + code;
+                        try (InputStream es = c.getErrorStream()) {
+                            if (es != null) {
+                                StringBuilder esb = new StringBuilder();
+                                try (BufferedReader ebr = new BufferedReader(new InputStreamReader(es, StandardCharsets.UTF_8))) {
+                                    String ln;
+                                    while ((ln = ebr.readLine()) != null) esb.append(ln);
+                                }
+                                String msg = new JSONObject(esb.toString()).optString("message", "");
+                                if (!msg.isEmpty()) errTxt += ": " + msg;
+                            }
+                        } catch (Exception ignored) {}
+                        res.put("ok", false);
+                        res.put("err", errTxt);
+                    }
+                    c.disconnect();
+                } catch (Exception e) {
+                    try {
+                        res.put("ok", false);
+                        res.put("err", String.valueOf(e.getMessage()));
+                    } catch (Exception ignored) {}
+                }
+                final String b64 = Base64.encodeToString(res.toString().getBytes(StandardCharsets.UTF_8), Base64.NO_WRAP);
+                final String safeId = cbId.replaceAll("[^a-zA-Z0-9_]", "");
+                runOnUiThread(() -> {
+                    if (w != null) w.evaluateJavascript("window.__purgeRes&&window.__purgeRes('" + safeId + "','" + b64 + "')", null);
+                });
+            }).start();
+        }
         @JavascriptInterface public void checkUpdate(String repo, String cbId) {
             new Thread(() -> {
                 JSONObject res = new JSONObject();
