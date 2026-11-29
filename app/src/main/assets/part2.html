@@ -17,17 +17,20 @@ main{padding:12px;max-width:760px;margin:auto}.card{scroll-margin-top:20px;backg
 .cont b{color:var(--a);font-size:14px;display:block}.cont span{font-size:15px}
 .bkbar{display:flex;gap:6px;flex-wrap:wrap;align-items:center;margin:0 0 10px}
 .bkbar button{font-size:14px;padding:6px 10px}
+.wbox{background:var(--sb);border:1px solid var(--b);border-radius:12px;padding:12px 14px;margin:12px 0}
+.wbox b{display:block;margin-bottom:6px;font-size:15px}
+.wcard{border-left:3px solid var(--a)}.wtitle{font-weight:700;margin-bottom:6px;color:var(--a)}
 mark{background:var(--h);color:inherit}.act{display:flex;gap:6px;margin-top:9px;flex-wrap:wrap}.act button{padding:4px 9px;font-size:13px}
 .var{margin:8px 0 0;padding:8px 10px;border-left:3px solid var(--a);font-size:.92em}#fl{flex-wrap:nowrap}#fl select{flex:1;min-width:0}#fl button{flex:none;padding:7px 8px;font-size:14px}body.sel .act{display:none}.dl{margin-left:auto;color:#b03a2e;border-color:#b03a2e}
-body.sel .card[data-k]{padding-left:46px;position:relative}body.sel .card[data-k]::before{content:"☐";position:absolute;left:14px;top:10px;font-size:24px}body.sel .card.on::before{content:"☑";color:var(--a)}body.sel .card.on{outline:3px solid var(--a)}body.sel main{padding-bottom:110px}
-#sb{position:fixed;left:0;right:0;bottom:0;display:none;gap:6px;flex-wrap:wrap;align-items:center;padding:10px 12px calc(10px + env(safe-area-inset-bottom,0px));background:var(--bg);border-top:1px solid var(--b);z-index:8}#sc{flex:1;min-width:100px}
+body.sel .card[data-k]{padding-left:46px;position:relative}body.sel .card[data-k]::before{content:"☐";position:absolute;left:14px;top:10px;font-size:24px}body.sel .card.on::before{content:"☑";color:var(--a)}body.sel .card.on{outline:3px solid var(--a)}body.sel main{padding-bottom:120px}
+#sb{position:fixed;left:0;right:0;bottom:0;display:none;gap:6px;flex-wrap:wrap;align-items:center;padding:10px 12px calc(10px + env(safe-area-inset-bottom,0px));background:var(--bg);border-top:1px solid var(--b);z-index:8}#sc{flex:1;min-width:90px;font-size:14px}
+#smg{background:var(--a);color:#fff;border-color:var(--a)}
 #tt{position:fixed;left:12px;right:12px;bottom:16px;display:none;justify-content:space-between;align-items:center;background:var(--t);color:var(--bg);padding:10px 14px;border-radius:12px;z-index:20}#tt button{background:transparent;color:inherit;border-color:currentColor}
 .mod{position:fixed;inset:0;background:#0008;display:none;align-items:center;justify-content:center;z-index:15;padding:14px}
 .mod .box{background:var(--c);padding:18px;border-radius:16px;width:100%;max-width:420px;max-height:90vh;overflow:auto;border:1px solid var(--b)}
 .mod h3{margin:0 0 10px;font-size:18px}
 .tabs{display:flex;gap:6px;margin-bottom:12px}.tabs button{flex:1;font-size:14px}.tabs button.on{background:var(--a);color:#fff;border-color:var(--a)}
 .fld{margin-bottom:10px}.fld label{display:block;font-size:13px;color:var(--m);margin-bottom:4px}
-/* Drum picker */
 .drum-wrap{position:relative;height:210px;margin:10px 0;overflow:hidden;border-radius:12px;background:var(--sb);border:1px solid var(--b)}
 .drum-wrap::before,.drum-wrap::after{content:"";position:absolute;left:0;right:0;height:78px;pointer-events:none;z-index:2}
 .drum-wrap::before{top:0;background:linear-gradient(to bottom,var(--sb),transparent)}
@@ -41,12 +44,11 @@ body.sel .card[data-k]{padding-left:46px;position:relative}body.sel .card[data-k
 <div class="row"><input id="q" type="search" placeholder="Поиск по любому слову…"></div>
 <div class="row" style="margin-top:6px" id="fl"><select id="tm"></select><button id="sm">≈ по описанию</button><button id="sl">☑ Выделить</button></div></header>
 <main id="m">Загрузка…</main>
-<div id="sb"><span id="sc"></span><button id="sa">Выбрать всё</button><button id="sd">Удалить</button><button id="sx">Готово</button></div>
+<div id="sb"><span id="sc"></span><button id="smg" style="display:none">Объединить</button><button id="sa">Выбрать всё</button><button id="sd">Удалить</button><button id="sx">Готово</button></div>
 <div id="tt"><span></span><button onclick="undo()">Отменить</button></div>
 
 <div id="ov" class="mod"><div class="box" style="text-align:center"><p>Выйти из приложения?</p><button id="st">Остаться</button> <button id="mn" style="display:none">К выбору части</button> <button id="ex">Выйти</button></div></div>
 
-<!-- Drum picker modal -->
 <div id="dm" class="mod"><div class="box">
 <h3 id="dmt">Переход по книге</h3>
 <div class="drum-wrap"><div class="drum-hl"></div><div class="drum" id="drum"></div></div>
@@ -54,7 +56,6 @@ body.sel .card[data-k]{padding-left:46px;position:relative}body.sel .card[data-k
 <div class="row"><button id="dm0" style="flex:1">В начало</button><button id="dm1" style="flex:1">В конец</button><button id="dmx" style="flex:1">Отмена</button></div>
 </div></div>
 
-<!-- Add Hadith / Book modal -->
 <div id="am" class="mod"><div class="box">
 <h3>Добавить в библиотеку</h3>
 <div class="tabs"><button id="tabH" class="on" onclick="setAddTab(0)">＋ Хадис</button><button id="tabB" onclick="setAddTab(1)">＋ Книга</button></div>
@@ -78,11 +79,12 @@ body.sel .card[data-k]{padding-left:46px;position:relative}body.sel .card[data-k
 <script>
 const TH={"Молитва":"молитв|намаз|ракаат|азан|поклон","Пост":"\\bпост[аеуо]?\\b|поста|рамадан|разговен","Закят":"закят|милостын|садака","Хадж":"хадж|умр[аы]|кааб|паломни","Коран":"коран|\\bсур[аыу]\\b|аят","Вера":"\\bиман|\\bвер[аыуе]\\b|единобож|ширк|таухид|акыд","Нравственность":"нрав|добродет|скромн|терпени|честн|\\bлж|\\bлож","Семья":"жен[аыщ]|\\bмуж[аеу]?\\b|брак|родител|дет[иеям]|семь","Торговля":"торгов|продаж|купл|долг|ростовщ|\\bриба\\b","Знание":"знани|учен|наук[аи]|учить","Смерть и Судный день":"смерт|могил|судн|воскрес|\\bрай|\\bад[ауе]?\\b|ангел смерти","Пища":"пищ|еда|питье|мяс|вино|алкогол","Пророки":"пророк[а-я]* (иса|муса|ибрахим|нух|йусуф|давуд)|\\bадам\\b|иисус|моисей","Али и Ахль аль-Бейт":"\\bали\\b|фатим|хасан|хусейн|ахль|аль-бейт","Джихад":"джихад|битв|сраж|война","Дуа":"\\bдуа\\b|мольб|просьб[аы] к аллах","Власть и общество":"правител|власт|царь|судь[яи]|справедлив"};
 const $=id=>document.getElementById(id),m=$("m");
-const PNUM=/part2|knigi/.test(location.pathname)?"2":"1",BK="bm"+PNUM,LR="lr"+PNUM,UK="uadd"+PNUM,DBK="delb"+PNUM;
-let H=location.hash||"#home",D,V,LOW,fs=+(localStorage.getItem("hadis_fs")||2),tmIdx=+(localStorage.getItem("hadis_th")||0),bm=JSON.parse(localStorage.getItem(BK)||"[]"),page=0;
-let CUR_ITEMS=[],CUR_QS=null,CUR_HEAD="",SAVED_STACK=[];
+const PNUM=/part2|knigi/.test(location.pathname)?"2":"1",BK="bm"+PNUM,LR="lr"+PNUM,UK="uadd"+PNUM,DBK="delb"+PNUM,MK="mrg"+PNUM;
+let H=location.hash||"#home",D,V,ORIG,ORIG_H,LOW,fs=+(localStorage.getItem("hadis_fs")||2),tmIdx=+(localStorage.getItem("hadis_th")||0),bm=JSON.parse(localStorage.getItem(BK)||"[]"),page=0;
+let CUR_ITEMS=[],CUR_QS=null,CUR_HEAD="",SAVED_STACK=[],WEB_ITEMS=[];
 let UADD={books:[],hadiths:[]};try{const u=JSON.parse(localStorage.getItem(UK)||"null");if(u)UADD=u}catch(e){}
 let DELB=new Set();try{DELB=new Set(JSON.parse(localStorage.getItem(DBK)||"[]"))}catch(e){}
+let MRG={};try{const mg=JSON.parse(localStorage.getItem(MK)||"null");if(mg&&typeof mg==="object")MRG=mg}catch(e){}
 
 function applyPrefs(){document.body.classList.remove("s","d");if(tmIdx==1)document.body.classList.add("s");else if(tmIdx==2)document.body.classList.add("d");document.body.style.setProperty("--fs",[15,17,20][fs-1]+"px")}
 applyPrefs();
@@ -90,8 +92,8 @@ const esc=s=>s.replace(/[&<>]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;"}[c]));
 const norm=s=>s.toLowerCase().replace(/ё/g,"е");
 const st=w=>w.length>5?w.slice(0,w.length-2):w.length>3?w.slice(0,w.length-1):w;
 function haptic(){if(window.Android&&Android.tick)Android.tick();else if(navigator.vibrate)navigator.vibrate(6)}
+function th(t){let a=5381,b=0;const n=Math.min(t.length,300);for(let i=0;i<n;i++){const c=t.charCodeAt(i);a=((a<<5)+a+c)|0;b=(Math.imul(b,31)+c)|0}return(a>>>0).toString(36)+(b>>>0).toString(36)+t.length}
 
-// Auto-hide header on scroll
 let lastY=0;
 window.addEventListener("scroll",()=>{
   const y=window.scrollY,hd=$("hd");
@@ -111,7 +113,29 @@ function mergeUserContent(){
     if(bi<0){bi=D[si].b.length;D[si].b.push({n:uh.bn||"Мои хадисы",r:[],u:1})}
     D[si].b[bi].r.push(uh.t);
   });
+  ORIG=D.map(S=>S.b.map(B=>B.r.slice()));
+  ORIG_H=ORIG.map(S=>S.map(B=>B.map(t=>th(t))));
   LOW=D.map(S=>S.b.map(B=>B.r.map(t=>norm(t))));
+}
+
+function saveMrg(){try{localStorage.setItem(MK,JSON.stringify(MRG))}catch(e){}}
+function applyMerges(){
+  MHID.clear();
+  const dropped=new Set();
+  for(const kh in MRG)(MRG[kh].d||[]).forEach(dh=>dropped.add(dh));
+  for(let si=0;si<D.length;si++){
+    const sb=D[si].b;
+    for(let bj=0;bj<sb.length;bj++){
+      const br=sb[bj].r,or=ORIG[si][bj],oh=ORIG_H[si][bj],lw=LOW[si][bj];
+      for(let i=0;i<br.length;i++){
+        const h=oh[i];
+        const entry=MRG[h];
+        const txt=entry?entry.t:or[i];
+        if(br[i]!==txt){br[i]=txt;lw[i]=norm(txt)}
+        if(dropped.has(h))MHID.add(si+"."+bj+"."+i);
+      }
+    }
+  }
 }
 
 async function init(){
@@ -119,17 +143,18 @@ async function init(){
   const r=await new Response(resp.body.pipeThrough(new DecompressionStream("gzip"))).json();
   D=r.s;V=r.v;
   mergeUserContent();
+  applyMerges();
   $("tm").innerHTML='<option value="">Все темы</option>'+Object.keys(TH).map(k=>`<option>${k}</option>`).join("");
   scanDel();route();
 }
 
-const STOP=new Set("что как это где когда про там был была были его они для или чтобы кто мне такой такая такие которые который которая есть будет только если уже еще очень можно нужно помню вроде какой какая какие кажется говорилось говорил говорится того этого этой этом тому всех всем все свои своих при над под без чем ждет ему ней них ним тех тот эта эти себя себе нас вас нам вам быть бы же ли ни не да нет".split(" "));
+const STOP=new Set("что как это где когда про там был была были его они для или чтобы кто мне такой такая такие которые который которая есть будет только если уже еще очень можно нужно помню вроде какой какая какие кажется говорилось говорил говорится того этого этой этом тому всех всем все свои своих при над под без чем ждет ему ней них ним тех тот эта эти себя себе нас вас нам вам быть бы же ли ни не да нет хадис хадисе".split(" "));
 const SYN=[["молитва","намаз","салят"],["пост","ураза","сиям","рамадан"],["милостыня","садака","закят"],["смерть","умер","кончина","могила"],["жена","супруга","женщина"],["муж","супруг"],["дети","ребенок","сын","дочь"],["родители","мать","отец","мама"],["ад","огонь","геенна","джаханнам"],["рай","джанна"],["богатство","деньги","имущество","достаток"],["бедность","нищета","бедняк"],["гнев","злость","ярость"],["ложь","обман","лжец"],["сосед","соседи"],["пророк","посланник"],["знание","наука","ученый"],["терпение","стойкость","сабр"],["прощение","покаяние","тауба"],["клевета","сплетня","злословие"],["паломничество","хадж"],["война","битва","сражение","джихад"]];
 const RE_SRC_LINE=/^[\(\[\s]*((этот\s+)?хадис\s+(прив[её]л|передал|согласован|достовер)|передал[иа]?\b|передано\s+(в|из)\b|прив[её]л[иа]?\b|(аль-|ан-|ат-)?(бухари|муслим|тирмизи|абу\s+дауд|насаи|ибн\s+маджа|ахмад|табарани|байхаки|хаким|дарими|альбани)\b|бихар|аль-кафи|нахдж|мизан|см\.\s|источник|сахих|достоверный|согласованный|муттафакун|сб\.\s*х\.)/i;
 
 function fmtBody(t,q){
   const lines=t.split("\n");
-  const hi=s=>{let h=esc(s);if(q)q.forEach(w=>h=h.replace(new RegExp("("+w.replace(/[.*+?^${}()|[\]\\]/g,"\\$&").replace(/е/g,"[её]")+"[а-яёa-z]*)","gi"),"<mark>$1</mark>"));return h};
+  const hi=s=>{let h=esc(s);if(q&&q.length){const pat=[...new Set(q)].filter(w=>w&&w.length>=3).map(w=>w.replace(/[.*+?^${}()|[\]\\]/g,"\\$&").replace(/е/g,"[её]")).join("|");if(pat)h=h.replace(new RegExp("("+pat+")[а-яёa-z]*","gi"),"<mark>$&</mark>")}return h};
   if(lines.length===1)return hi(t);
   let nar="",src="",mid=lines.slice();
   if(mid.length>1&&mid[0].length<260&&mid[0].trim().endsWith(":")){nar=`<span class="h-nar">${hi(mid.shift())}</span>`}
@@ -137,9 +162,41 @@ function fmtBody(t,q){
   return nar+hi(mid.join("\n"))+src;
 }
 
+function parseQueryTerms(q){
+  const words=[];
+  q.split(/\s+/).forEach(w=>{w=norm(w).replace(/[^а-яa-z\-]/g,"");if(w.length>=3&&!STOP.has(w))words.push(w)});
+  const terms=[];
+  words.forEach((w,wi)=>{
+    const s=st(w);
+    if(s.length<3&&!SYN.some(g=>g.some(x=>st(x)===s)))return;
+    terms.push([s,1,wi,1]);
+    SYN.forEach(g=>{if(g.some(x=>st(x)===s))g.forEach(x=>{const t=st(x);if(t!==s)terms.push([t,.65,wi,0])})});
+  });
+  const bigrams=[];
+  for(let i=0;i<words.length-1;i++)bigrams.push([st(words[i]),st(words[i+1])]);
+  return{words,terms,bigrams};
+}
+
+function lexMatch(lowText,parsed){
+  if(!parsed.words.length)return{cov:0,exactCov:0,phrase:0,hits:0};
+  const exactW=new Set(),anyW=new Set();
+  for(let i=0;i<parsed.terms.length;i++){
+    const T=parsed.terms[i];
+    if(lowText.indexOf(T[0])>=0){anyW.add(T[2]);if(T[3])exactW.add(T[2])}
+  }
+  const exactCnt=exactW.size,synCnt=anyW.size-exactCnt;
+  let ph=0;
+  for(let i=0;i<parsed.bigrams.length;i++){
+    const a=lowText.indexOf(parsed.bigrams[i][0]);
+    if(a>=0){const b=lowText.indexOf(parsed.bigrams[i][1],a);if(b>=0&&b-a<35)ph++}
+  }
+  const n=parsed.words.length;
+  return{cov:(exactCnt+0.65*synCnt)/n,exactCov:exactCnt/n,phrase:parsed.bigrams.length?ph/parsed.bigrams.length:0,hits:anyW.size};
+}
+
 function find(q,tm,sc,mode,bkf=-1){
   const re=tm?new RegExp(TH[tm],"i"):null,ws=q.split(/\s+/).filter(Boolean);
-  if(mode)return rank(ws,re,sc,bkf);
+  if(mode)return rank(q,re,sc,bkf);
   const qs=ws.map(w=>st(norm(w))),res=[];
   for(let si=0;si<LOW.length;si++){
     if(sc>=0&&si!=sc)continue;
@@ -160,11 +217,10 @@ function find(q,tm,sc,mode,bkf=-1){
   return{k:res,qs:qs,sc:null};
 }
 
-function rank(ws,re,sc,bkf=-1){
-  const words=[];ws.forEach(w=>{w=norm(w).replace(/[^а-яa-z\-]/g,"");if(w.length>=3&&!STOP.has(w))words.push(w)});
-  if(!words.length)return{k:[],sc:[],qs:[]};
-  const terms=[];words.forEach((w,wi)=>{const s=st(w);if(s.length<4&&!SYN.some(g=>g.some(x=>st(x)===s)))return;terms.push([s,1,wi]);SYN.forEach(g=>{if(g.some(x=>st(x)===s))g.forEach(x=>{const t=st(x);if(t!==s)terms.push([t,.6,wi])})})});
-  const df=terms.map(()=>0),cand=[];let N=0;
+function rank(q,re,sc,bkf=-1){
+  const parsed=parseQueryTerms(q);
+  if(!parsed.words.length)return{k:[],sc:[],qs:[]};
+  const df=parsed.terms.map(()=>0),cand=[];let N=0;
   for(let si=0;si<LOW.length;si++){
     if(sc>=0&&si!=sc)continue;
     const sb=LOW[si];
@@ -177,39 +233,164 @@ function rank(ws,re,sc,bkf=-1){
         if(HID.size&&HID.has(k))continue;
         N++;const l=br[i];if(re&&!re.test(l))continue;
         let hs=null;
-        terms.forEach((T,ti)=>{const p=l.indexOf(T[0]);if(p<0)return;let c=1;for(let x=l.indexOf(T[0],p+1);x>=0&&c<3;x=l.indexOf(T[0],x+1))c++;(hs=hs||[]).push([ti,c]);df[ti]++});
-        if(hs)cand.push([k,hs,l.length]);
+        parsed.terms.forEach((T,ti)=>{const p=l.indexOf(T[0]);if(p<0)return;let c=1;for(let x=l.indexOf(T[0],p+1);x>=0&&c<3;x=l.indexOf(T[0],x+1))c++;(hs=hs||[]).push([ti,c]);df[ti]++});
+        if(hs)cand.push([k,hs,l]);
       }
     }
   }
-  const sco=cand.map(([k,hs,len])=>{let v=0;const W=new Set;hs.forEach(([ti,c])=>{const T=terms[ti];v+=T[1]*Math.log(1+N/df[ti])*(1+.3*(c-1));W.add(T[2])});return[k,v*Math.pow(.3+W.size/words.length,2)/Math.pow(1+len/1500,.3)]}).sort((a,b)=>b[1]-a[1]).slice(0,120);
-  return{k:sco.map(x=>x[0]),sc:sco.map(x=>x[1]),qs:terms.map(t=>t[0])};
+  const sco=cand.map(([k,hs,l])=>{
+    let v=0;const W=new Set(),EX=new Set();
+    hs.forEach(([ti,c])=>{const T=parsed.terms[ti];v+=T[1]*Math.log(1+N/df[ti])*(1+.25*(c-1));W.add(T[2]);if(T[3])EX.add(T[2])});
+    const lm=lexMatch(l,parsed);
+    const score=(W.size*10)+(EX.size*4)+(lm.phrase*6)+v/Math.pow(1+l.length/1500,.25);
+    return[k,score];
+  }).sort((a,b)=>b[1]-a[1]).slice(0,150);
+  return{k:sco.map(x=>x[0]),sc:sco.map(x=>x[1]),qs:parsed.terms.map(t=>t[0])};
 }
 
-let MODE=0,OPEN=false,TRASH=false,SEL=false,LAST=[];
-const SELSET=new Set(),HID=new Set(),HB={},DK="del"+PNUM;
+let MODE=0,OPEN=false,TRASH=false,SEL=false,LAST_ACT=null;
+const SELSET=new Set(),HID=new Set(),MHID=new Set(),HB={},DK="del"+PNUM;
 let DELS=new Set();try{DELS=new Set(JSON.parse(localStorage.getItem(DK)||"[]"))}catch(e){}
-function th(t){let a=5381,b=0;const n=Math.min(t.length,300);for(let i=0;i<n;i++){const c=t.charCodeAt(i);a=((a<<5)+a+c)|0;b=(Math.imul(b,31)+c)|0}return(a>>>0).toString(36)+(b>>>0).toString(36)+t.length}
 function saveDel(){try{localStorage.setItem(DK,JSON.stringify([...DELS]));localStorage.setItem(DBK,JSON.stringify([...DELB]))}catch(e){}}
-function scanDel(){HID.clear();for(const k in HB)delete HB[k];if(!DELS.size)return;D.forEach((S,a)=>S.b.forEach((B,b)=>B.r.forEach((t,i)=>{if(DELS.has(th(t))){HID.add(a+"."+b+"."+i);HB[a+"."+b]=(HB[a+"."+b]||0)+1}})))}
+function scanDel(){
+  HID.clear();for(const k in HB)delete HB[k];
+  for(let a=0;a<D.length;a++){
+    const sb=D[a].b;
+    for(let b=0;b<sb.length;b++){
+      const br=sb[b].r,oh=ORIG_H[a][b];
+      for(let i=0;i<br.length;i++){
+        const k=a+"."+b+"."+i;
+        if(MHID.has(k)||(DELS.size&&(DELS.has(oh[i])||DELS.has(th(br[i]))))){
+          HID.add(k);HB[a+"."+b]=(HB[a+"."+b]||0)+1;
+        }
+      }
+    }
+  }
+}
+function trashRecs(){const out=[];HID.forEach(k=>{if(!MHID.has(k))out.push(k)});return out}
+function trashCnt(){return trashRecs().length+DELB.size}
 function bc(a,j){if(DELB.has(D[a].b[j].n))return 0;return D[a].b[j].r.length-(HB[a+"."+j]||0)}
 function dropCards(){m.querySelectorAll(".card[data-k]").forEach(c=>{if(HID.has(c.dataset.k))c.remove()})}
-function toast(t,undo){const x=$("tt");x.firstChild.textContent=t;x.lastChild.style.display=undo?"":"none";x.style.display="flex";clearTimeout(window.tmt);window.tmt=setTimeout(()=>x.style.display="none",5000)}
-function delKeys(ks){const batch=[];ks.forEach(k=>{if(HID.has(k))return;const h=th(get(k));if(!DELS.has(h)){DELS.add(h);batch.push(h)}});saveDel();scanDel();LAST=batch;dropCards();toast("Удалено: "+ks.length,true)}
-function undo(){LAST.forEach(h=>DELS.delete(h));LAST=[];saveDel();scanDel();$("tt").style.display="none";route()}
-function restore(k){DELS.delete(th(get(k)));saveDel();scanDel();const c=m.querySelector(`.card[data-k="${k}"]`);if(c)c.remove()}
+function toast(t,undoBtn){const x=$("tt");x.firstChild.textContent=t;x.lastChild.style.display=undoBtn?"":"none";x.style.display="flex";clearTimeout(window.tmt);window.tmt=setTimeout(()=>x.style.display="none",6000)}
+function delKeys(ks){const batch=[];ks.forEach(k=>{if(HID.has(k))return;const[a,b,c]=k.split(".").map(Number),h=ORIG_H[a][b][c];if(!DELS.has(h)){DELS.add(h);batch.push(h)}});saveDel();scanDel();LAST_ACT={type:"del",batch};dropCards();toast("Удалено: "+ks.length,true)}
+function mergeKeys(ks){
+  if(ks.length<2)return;
+  ks.sort((a,b)=>{const A=a.split(".").map(Number),B=b.split(".").map(Number);return A[0]-B[0]||A[1]-B[1]||A[2]-B[2]});
+  const keepKey=ks[0],dropKs=ks.slice(1);
+  const[ka,kb,kc]=keepKey.split(".").map(Number);
+  const keepH=ORIG_H[ka][kb][kc];
+  const mergedTxt=ks.map(k=>get(k)).join("\n");
+  const snap=JSON.stringify(MRG);
+  const drops=new Set(MRG[keepH]?MRG[keepH].d:[]);
+  dropKs.forEach(dk=>{
+    const[da,db,dc]=dk.split(".").map(Number),dh=ORIG_H[da][db][dc];
+    if(dh!==keepH){
+      drops.add(dh);
+      if(MRG[dh]){(MRG[dh].d||[]).forEach(x=>drops.add(x));delete MRG[dh]}
+    }
+  });
+  MRG[keepH]={t:mergedTxt,d:[...drops]};
+  saveMrg();applyMerges();scanDel();
+  LAST_ACT={type:"merge",snap,y:window.scrollY};
+  const keepCard=m.querySelector(`.card[data-k="${keepKey}"]`);
+  if(keepCard){
+    const bodyEl=keepCard.firstElementChild;
+    if(bodyEl)bodyEl.innerHTML=fmtBody(mergedTxt,CUR_QS);
+    keepCard.classList.remove("on");
+  }
+  dropCards();
+  haptic();
+  toast("Объединено в 1 хадис ("+ks.length+")",true);
+}
+function undo(){
+  if(!LAST_ACT)return;
+  if(LAST_ACT.type==="del"){LAST_ACT.batch.forEach(h=>DELS.delete(h));saveDel();scanDel()}
+  else if(LAST_ACT.type==="merge"){MRG=JSON.parse(LAST_ACT.snap||"{}");saveMrg();applyMerges();scanDel()}
+  const y=LAST_ACT.y!==undefined?LAST_ACT.y:window.scrollY;
+  LAST_ACT=null;$("tt").style.display="none";
+  route();
+  requestAnimationFrame(()=>requestAnimationFrame(()=>window.scrollTo(0,y)));
+}
+function restore(k){const[a,b,c]=k.split(".").map(Number);DELS.delete(ORIG_H[a][b][c]);DELS.delete(th(get(k)));saveDel();scanDel();const el=m.querySelector(`.card[data-k="${k}"]`);if(el)el.remove()}
 function delBook(si,bj){const n=D[si].b[bj].n;if(!confirm(`Скрыть книгу «${n}» в корзину?`))return;DELB.add(n);saveDel();toast("Книга в корзине",false);nav("#sec-"+si)}
 function restoreBook(n){DELB.delete(n);saveDel();route()}
-function copyPurge(){const j=JSON.stringify({part:+PNUM,hashes:[...DELS],books:[...DELB]});window.Android?Android.copy(j):navigator.clipboard&&navigator.clipboard.writeText(j);toast("Список для чистки скопирован",false)}
-function updBar(){$("sb").style.display=SEL?"flex":"none";$("sc").textContent="Выбрано: "+SELSET.size}
+function copyPurge(){const j=JSON.stringify({part:+PNUM,hashes:[...DELS],books:[...DELB],merges:MRG});window.Android?Android.copy(j):navigator.clipboard&&navigator.clipboard.writeText(j);toast("Список для чистки и склейки скопирован",false)}
+function updBar(){$("sb").style.display=SEL?"flex":"none";$("sc").textContent="Выбрано: "+SELSET.size;$("smg").style.display=SELSET.size>=2?"":"none"}
 
 let SEM=null,VEC=null,FL=null;
 if(window.Android||/[?&]sem/.test(location.search))import("./sem.js").then(x=>SEM=x).catch(e=>console.log(e));
 async function vecs(){if(VEC)return VEC;const b=await(await fetch(PNUM=="2"?"vectors2.bin":"vectors1.bin")).arrayBuffer(),dv=new DataView(b),N=dv.getUint32(0,true),Dm=dv.getUint32(4,true);VEC={N,Dm,sc:new Float32Array(b,8,N),q:new Int8Array(b,8+4*N,N*Dm)};return VEC}
-async function semScore(qv,tm,sc,bkf=-1){const v=await vecs();if(!FL){FL=[];D.forEach((S,si)=>S.b.forEach((B,bj)=>{if(B.u)return;B.r.forEach((t,i)=>FL.push([si,bj,i]))}))}const lim=Math.min(FL.length,v.N),re=tm?new RegExp(TH[tm],"i"):null,Dm=v.Dm,out=[];
-for(let n=0;n<lim;n++){const[si,bj,i]=FL[n];if(sc>=0&&si!=sc||bkf>=0&&bj!=bkf||DELB.has(D[si].b[bj].n))continue;let d=0;const o=n*Dm;for(let j=0;j<Dm;j++)d+=qv[j]*v.q[o+j];out.push([n,d*v.sc[n]])}
-out.sort((a,b)=>b[1]-a[1]);const res=[];for(const[n,d]of out){const k=FL[n].join(".");if(HID.has(k))continue;const[si,bj,i]=FL[n];if(re&&!re.test(LOW[si][bj][i]))continue;res.push([k,d]);if(res.length>=120)break}return{k:res.map(x=>x[0]),sc:res.map(x=>x[1]),qs:[]}}
-async function sem(q,tm,sc,bkf){return semScore(await SEM.embed(q),tm,sc,bkf)}
+async function semScore(q,qv,tm,sc,bkf=-1){
+  const v=await vecs();
+  if(!FL){FL=[];D.forEach((S,si)=>S.b.forEach((B,bj)=>{if(B.u)return;B.r.forEach((t,i)=>FL.push([si,bj,i]))}))}
+  const lim=Math.min(FL.length,v.N),re=tm?new RegExp(TH[tm],"i"):null,Dm=v.Dm,parsed=parseQueryTerms(q),out=[];
+  for(let n=0;n<lim;n++){
+    const[si,bj,i]=FL[n];
+    if(sc>=0&&si!=sc||bkf>=0&&bj!=bkf||DELB.has(D[si].b[bj].n))continue;
+    const k=si+"."+bj+"."+i;if(HID.has(k))continue;
+    const l=LOW[si][bj][i];if(re&&!re.test(l))continue;
+    let d=0;const o=n*Dm;for(let j=0;j<Dm;j++)d+=qv[j]*v.q[o+j];
+    const semVal=d*v.sc[n];
+    const lm=lexMatch(l,parsed);
+    const hybrid=semVal+0.42*lm.cov+0.18*lm.exactCov+0.12*lm.phrase;
+    out.push([k,hybrid]);
+  }
+  out.sort((a,b)=>b[1]-a[1]);
+  const top=out.slice(0,150);
+  return{k:top.map(x=>x[0]),sc:top.map(x=>x[1]),qs:parsed.terms.map(t=>t[0])};
+}
+async function sem(q,tm,sc,bkf){return semScore(q,await SEM.embed(q),tm,sc,bkf)}
+
+// ==========================================
+// ONLINE SEARCH (in-app + Yandex/hadis.uk)
+// ==========================================
+let webSeq=0;
+function openExt(url){if(window.Android&&Android.openUrl)Android.openUrl(url);else window.open(url,"_blank")}
+function webBannerHtml(q){
+  const enc=encodeURIComponent(q),encY=encodeURIComponent("хадис "+q);
+  return `<div id="wb" class="wbox"><b>Не нашли нужное в своих книгах?</b><div class="bkbar" style="margin:6px 0 0"><button onclick="searchWeb()" style="background:var(--a);color:#fff;border-color:var(--a)">🌐 Найти в сети (внутри)</button><button onclick="openExt('https://yandex.ru/search/?text=${encY}')">Яндекс</button><button onclick="openExt('https://hadis.uk/?s=${enc}')">hadis.uk</button></div></div><div id="wout"></div>`;
+}
+function decodeB64Utf8(b64){const bin=atob(b64),bytes=new Uint8Array(bin.length);for(let i=0;i<bin.length;i++)bytes[i]=bin.charCodeAt(i);return new TextDecoder("utf-8").decode(bytes)}
+window.__webRes=(id,b64)=>{
+  if(id!=="w"+webSeq)return;
+  try{const data=JSON.parse(decodeB64Utf8(b64));renderWebResults(data.items||[],data.err)}catch(e){renderWebResults([],String(e))}
+};
+function renderWebResults(items,err){
+  WEB_ITEMS=items;const wo=$("wout");if(!wo)return;
+  const q=$("q").value.trim(),encY=encodeURIComponent("хадис "+q);
+  if(!items.length){
+    wo.innerHTML=`<div class="wbox"><b>В онлайн-базах по этому запросу ничего не нашлось${err?" ("+esc(err)+")":""}.</b><button onclick="openExt('https://yandex.ru/search/?text=${encY}')" style="margin-top:6px">🌐 Открыть поиск в Яндексе</button></div>`;
+    return;
+  }
+  wo.innerHTML=`<p style="color:var(--m);font-size:14px">🌐 Найдено в сети: ${items.length}</p>`+items.map((x,i)=>`<div class="card wcard">${x.title?`<div class="wtitle">${esc(x.title)}</div>`:""}<div>${fmtBody(x.text,CUR_QS)}</div><div class="src">🌐 ${esc(x.site||"Интернет")}</div><div class="act"><button id="wsav${i}" onclick="saveWebHadith(${i})" style="background:var(--a);color:#fff;border-color:var(--a)">＋ Добавить к себе</button><button onclick="cpWeb(${i})">Копировать</button>${x.link?`<button onclick="openExt('${esc(x.link)}')">Открыть сайт</button>`:""}</div></div>`).join("");
+}
+function saveWebHadith(i){
+  const x=WEB_ITEMS[i];if(!x)return;
+  const full=(x.title?x.title+"\n":"")+x.text+(x.site?"\nИсточник: "+x.site:"");
+  const si=D.length-1,bn="Найдено в сети";
+  let bi=D[si].b.findIndex(b=>b.n===bn);
+  if(bi<0){bi=D[si].b.length;D[si].b.push({n:bn,r:[],u:1});ORIG[si].push([]);ORIG_H[si].push([]);LOW[si].push([])}
+  D[si].b[bi].r.push(full);ORIG[si][bi].push(full);ORIG_H[si][bi].push(th(full));LOW[si][bi].push(norm(full));
+  UADD.hadiths=UADD.hadiths||[];UADD.hadiths.push({s:si,bn,t:full});
+  try{localStorage.setItem(UK,JSON.stringify(UADD))}catch(e){}
+  const btn=$("wsav"+i);if(btn){btn.textContent="✓ Сохранено";btn.disabled=true;btn.style.opacity=".7"}
+  toast("Сохранено в «Найдено в сети»",false);
+}
+function cpWeb(i){const x=WEB_ITEMS[i];if(!x)return;const t=(x.title?x.title+"\n":"")+x.text;window.Android?Android.copy(t):navigator.clipboard&&navigator.clipboard.writeText(t);toast("Скопировано",false)}
+async function searchWeb(){
+  const q=$("q").value.trim(),wo=$("wout");
+  if(!q||!wo)return;
+  wo.innerHTML="<p style='color:var(--m)'>🌐 Ищу в онлайн-базах хадисов…</p>";
+  const myId="w"+(++webSeq);
+  if(window.Android&&Android.webSearch){Android.webSearch(q,myId)}
+  else{
+    try{
+      const r=await fetch("https://hadis.uk/wp-json/wp/v2/posts?search="+encodeURIComponent(q)+"&per_page=8&_fields=title,content,link");
+      const arr=await r.json();const tmp=document.createElement("div");
+      renderWebResults(arr.map(p=>{tmp.innerHTML=p.title.rendered;const title=tmp.textContent.trim();tmp.innerHTML=p.content.rendered;const text=tmp.textContent.trim().slice(0,1800);return{title,text,link:p.link,site:"hadis.uk"}}));
+    }catch(e){renderWebResults([],String(e))}
+  }
+}
 
 function randKey(){for(let t=0;t<60;t++){const k=randKey0();const[a,b]=k.split(".");if(!HID.has(k)&&!DELB.has(D[a].b[b].n))return k}return randKey0()}
 function randKey0(){let N=0;D.forEach(S=>S.b.forEach(B=>N+=B.r.length));let r=Math.floor(Math.random()*N);for(let a=0;a<D.length;a++)for(let b=0;b<D[a].b.length;b++){const L=D[a].b[b].r.length;if(r<L)return a+"."+b+"."+r;r-=L}}
@@ -222,9 +403,6 @@ function cp(k){const t=fullTxt(k);window.Android?Android.copy(t):navigator.clipb
 function sh(k){const t=fullTxt(k);if(window.Android&&Android.share)Android.share(t);else if(navigator.share)navigator.share({text:t}).catch(()=>{});else cp(k)}
 function bk_(k){const i=bm.indexOf(k);i<0?bm.push(k):bm.splice(i,1);localStorage.setItem(BK,JSON.stringify(bm));const btn=m.querySelector(`.card[data-k="${k}"] .act button[onclick^="bk_"]`);if(btn)btn.textContent=bm.includes(k)?"★":"☆";else route(1)}
 
-// ==========================================
-// MESSENGER IMAGE CARD GENERATOR (PNG)
-// ==========================================
 function shImg(k){
   const[a,b]=k.split("."),raw=get(k),book=D[a].b[b].n;
   const pal=tmIdx==2?{bg:"#1d1a16",c:"#272320",t:"#e8dfd0",m:"#a09585",a:"#e0a060",b:"#443c32"}:tmIdx==1?{bg:"#ede0c8",c:"#f5ebd6",t:"#302317",m:"#75634f",a:"#8b4d1d",b:"#d7c4a3"}:{bg:"#f6efe0",c:"#fffaf0",t:"#2b2118",m:"#7c6d5a",a:"#9a5b25",b:"#e3d6bd"};
@@ -234,10 +412,7 @@ function shImg(k){
     ctx.font=font;const out=[];
     text.split("\n").forEach(par=>{
       const words=par.split(/\s+/);let line="";
-      words.forEach(w=>{
-        const test=line?line+" "+w:w;
-        if(ctx.measureText(test).width>maxW&&line){out.push(line);line=w}else line=test;
-      });
+      words.forEach(w=>{const test=line?line+" "+w:w;if(ctx.measureText(test).width>maxW&&line){out.push(line);line=w}else line=test});
       if(line)out.push(line);
     });
     return out;
@@ -249,69 +424,37 @@ function shImg(k){
   const lh=54,H=Math.max(520,pad*2+120+lines.length*lh+srcLines.length*40+60);
   cvs.width=W;cvs.height=H;
   ctx.fillStyle=pal.bg;ctx.fillRect(0,0,W,H);
-  // Card box
   ctx.fillStyle=pal.c;ctx.strokeStyle=pal.b;ctx.lineWidth=3;
   ctx.beginPath();ctx.roundRect(pad-20,pad-20,innerW+40,H-pad*2+40,28);ctx.fill();ctx.stroke();
-  // Top accent line
   ctx.fillStyle=pal.a;ctx.fillRect(W/2-70,pad+15,140,5);
-  // Body text
   ctx.fillStyle=pal.t;ctx.font=bodyFont;ctx.textBaseline="top";
-  let y=pad+55;
-  lines.forEach(l=>{ctx.fillText(l,pad+10,y);y+=lh});
-  // Source
-  y+=26;ctx.fillStyle=pal.m;ctx.font=srcFont;
-  srcLines.forEach(l=>{ctx.fillText(l,pad+10,y);y+=38});
+  let y=pad+55;lines.forEach(l=>{ctx.fillText(l,pad+10,y);y+=lh});
+  y+=26;ctx.fillStyle=pal.m;ctx.font=srcFont;srcLines.forEach(l=>{ctx.fillText(l,pad+10,y);y+=38});
   const url=cvs.toDataURL("image/png");
   if(window.Android&&Android.shareImage){Android.shareImage(url)}
   else{const aEl=document.createElement("a");aEl.href=url;aEl.download="hadis.png";aEl.click();toast("Карточка сохранена",false)}
 }
 
-// ==========================================
-// DRUM PICKER FOR FAST BOOK JUMP
-// ==========================================
 let DM_CTX=null,DM_LAST=-1;
 function openDrum(si,bj,curIdx){
-  const total=D[si].b[bj].r.length;
-  const step=total>1500?10:total>300?5:1;
+  const total=D[si].b[bj].r.length,step=total>1500?10:total>300?5:1;
   DM_CTX={si,bj,total,step};
   $("dmt").textContent=`Переход (1 — ${total})`;
   $("dmin").max=total;$("dmin").value=curIdx+1;
-  const vals=[];
-  for(let v=1;v<=total;v+=step)vals.push(v);
-  if(vals[vals.length-1]!==total)vals.push(total);
-  const dr=$("drum");
-  dr.innerHTML=vals.map(v=>`<div data-v="${v}">Хадис № ${v}</div>`).join("");
+  const vals=[];for(let v=1;v<=total;v+=step)vals.push(v);if(vals[vals.length-1]!==total)vals.push(total);
+  const dr=$("drum");dr.innerHTML=vals.map(v=>`<div data-v="${v}">Хадис № ${v}</div>`).join("");
   $("dm").style.display="flex";
-  const nearest=Math.round(curIdx/step);
-  dr.scrollTop=nearest*42;DM_LAST=nearest;
-  dr.onscroll=()=>{
-    const idx=Math.round(dr.scrollTop/42);
-    if(idx!==DM_LAST&&idx>=0&&idx<vals.length){
-      DM_LAST=idx;haptic();$("dmin").value=vals[idx];
-    }
-  };
+  const nearest=Math.round(curIdx/step);dr.scrollTop=nearest*42;DM_LAST=nearest;
+  dr.onscroll=()=>{const idx=Math.round(dr.scrollTop/42);if(idx!==DM_LAST&&idx>=0&&idx<vals.length){DM_LAST=idx;haptic();$("dmin").value=vals[idx]}};
 }
-$("dmgo").onclick=()=>{
-  if(!DM_CTX)return;
-  const n=Math.min(DM_CTX.total,Math.max(1,parseInt($("dmin").value,10)||1));
-  closeMod("dm");nav(`#rec-${DM_CTX.si}-${DM_CTX.bj}-${n-1}`);
-};
+$("dmgo").onclick=()=>{if(!DM_CTX)return;const n=Math.min(DM_CTX.total,Math.max(1,parseInt($("dmin").value,10)||1));closeMod("dm");nav(`#rec-${DM_CTX.si}-${DM_CTX.bj}-${n-1}`)};
 $("dm0").onclick=()=>{if(!DM_CTX)return;closeMod("dm");nav(`#book-${DM_CTX.si}-${DM_CTX.bj}`)};
 $("dm1").onclick=()=>{if(!DM_CTX)return;closeMod("dm");nav(`#rec-${DM_CTX.si}-${DM_CTX.bj}-${DM_CTX.total-1}`)};
 $("dmx").onclick=()=>closeMod("dm");
 
-// ==========================================
-// ADD HADITH / ADD BOOK
-// ==========================================
 function closeMod(id){$(id).style.display="none"}
-function setAddTab(i){
-  $("tabH").classList.toggle("on",i===0);$("tabB").classList.toggle("on",i===1);
-  $("addH").style.display=i===0?"":"none";$("addB").style.display=i===1?"":"none";
-}
-function fillBookSelect(si,selBi){
-  $("ahBk").innerHTML=D[si].b.map((b,j)=>DELB.has(b.n)?"":`<option value="${j}">${esc(b.n)}</option>`).join("");
-  if(selBi!==undefined)$("ahBk").value=String(selBi);
-}
+function setAddTab(i){$("tabH").classList.toggle("on",i===0);$("tabB").classList.toggle("on",i===1);$("addH").style.display=i===0?"":"none";$("addB").style.display=i===1?"":"none"}
+function fillBookSelect(si,selBi){$("ahBk").innerHTML=D[si].b.map((b,j)=>DELB.has(b.n)?"":`<option value="${j}">${esc(b.n)}</option>`).join("");if(selBi!==undefined)$("ahBk").value=String(selBi)}
 $("add").onclick=()=>{
   const opts=D.map((s,i)=>`<option value="${i}">${esc(s.n)}</option>`).join("");
   $("ahSec").innerHTML=opts;$("abSec").innerHTML=opts;
@@ -335,7 +478,7 @@ function saveHadith(){
   if(nar)full=(nar.endsWith(":")?nar:nar+":")+"\n"+full;
   if(src)full=full+"\n"+src;
   const bn=D[si].b[bi].n;
-  D[si].b[bi].r.push(full);LOW[si][bi].push(norm(full));
+  D[si].b[bi].r.push(full);ORIG[si][bi].push(full);ORIG_H[si][bi].push(th(full));LOW[si][bi].push(norm(full));
   UADD.hadiths=UADD.hadiths||[];UADD.hadiths.push({s:si,bn,t:full});
   try{localStorage.setItem(UK,JSON.stringify(UADD))}catch(e){toast("Недостаточно памяти для сохранения",false)}
   $("ahNar").value="";$("ahTxt").value="";$("ahSrc").value="";
@@ -348,7 +491,7 @@ function saveBook(){
   let recs=raw.split(/\n\s*\n+/).map(x=>x.trim()).filter(Boolean);
   if(recs.length===1&&raw.includes("\n"))recs=raw.split("\n").map(x=>x.trim()).filter(x=>x.length>15);
   const bi=D[si].b.length;
-  D[si].b.push({n:name,r:recs,u:1});LOW[si].push(recs.map(t=>norm(t)));
+  D[si].b.push({n:name,r:recs,u:1});ORIG[si].push(recs.slice());ORIG_H[si].push(recs.map(t=>th(t)));LOW[si].push(recs.map(t=>norm(t)));
   UADD.books=UADD.books||[];UADD.books.push({s:si,n:name,r:recs});
   try{localStorage.setItem(UK,JSON.stringify(UADD))}catch(e){toast("Книга слишком большая для памяти браузера",false)}
   $("abName").value="";$("abTxt").value="";$("abFile").value="";
@@ -356,43 +499,46 @@ function saveBook(){
   nav(`#book-${si}-${bi}`);
 }
 
-function list(items,q,renderToPage){
+function list(items,q,renderToPage,afterHtml){
   CUR_ITEMS=items;CUR_QS=q;
   const targetPage=renderToPage!==undefined?renderToPage:page;
   const startIdx=renderToPage!==undefined?0:page*60;
   const endIdx=(targetPage+1)*60;
   const sl=items.slice(startIdx,endIdx);
+  const wbEl=$("wb"),woEl=$("wout");if(wbEl)wbEl.remove();if(woEl)woEl.remove();
   m.insertAdjacentHTML("beforeend",sl.filter(x=>TRASH||!HID.has(x)).map(x=>card(get(x),...x.split("."),q)).join(""));
   if(items.length>endIdx)m.insertAdjacentHTML("beforeend",`<button id="mo" style="width:100%">Ещё (${items.length-endIdx})</button>`);
-  const mo=$("mo");if(mo)mo.onclick=()=>{mo.remove();page++;list(items,q)};
+  if(afterHtml)m.insertAdjacentHTML("beforeend",afterHtml);
+  const mo=$("mo");if(mo)mo.onclick=()=>{mo.remove();page++;list(items,q,undefined,afterHtml)};
 }
 
 function route(keep){
-  const h=H,q=$("q").value.trim().toLowerCase(),tm=$("tm").value;
+  const h=H,q=$("q").value.trim(),qLow=q.toLowerCase(),tm=$("tm").value;
   page=0;m.innerHTML="";CUR_ITEMS=[];CUR_QS=null;CUR_HEAD="";SELSET.clear();updBar();$("hd").classList.remove("hide");
   TRASH=h=="#trash";OPEN=!!(q||tm)||h=="#bm"||h=="#rnd";
   $("q").placeholder=MODE?"Опишите своими словами, что помните…":/^#(rec|book|from)-/.test(h)?"Поиск в этой книге…":/^#sec-/.test(h)?"Поиск в этом разделе…":"Поиск по этой части…";
   if(q||tm){
     const SM=h.match(/^#(sec|book|rec|from)-(\d+)(?:-(\d+))?/),SCX=SM?+SM[2]:-1,BKX=SM&&SM[1]!="sec"&&SM[3]!==undefined?+SM[3]:-1;
+    const wb=q?webBannerHtml(q):"";
     if(MODE&&SEM&&q){
-      m.innerHTML="<p>Ищу по смыслу…</p>";
-      sem(q,tm,SCX,BKX).then(r=>{
-        if($("q").value.trim().toLowerCase()!=q)return;
-        CUR_HEAD=`<p>Найдено: ${r.k.length} (по смыслу)</p>`;m.innerHTML=CUR_HEAD;list(r.k,[]);
+      m.innerHTML="<p>Ищу по описанию…</p>";
+      sem(qLow,tm,SCX,BKX).then(r=>{
+        if($("q").value.trim().toLowerCase()!=qLow)return;
+        CUR_HEAD=`<p>Найдено: ${r.k.length} (по описанию и совпадениям)</p>`;m.innerHTML=CUR_HEAD;list(r.k,r.qs,undefined,wb);
       }).catch(e=>{SEM=null;route();m.insertAdjacentHTML("afterbegin","<p>Умный поиск недоступен ("+e+"), ищу по словам.</p>")});
       return;
     }
-    const r=find(q,tm,SCX,MODE,BKX);
-    CUR_HEAD=`<p>Найдено: ${r.k.length}${MODE?" (лучшие совпадения)":""}</p>`;m.innerHTML=CUR_HEAD;list(r.k,r.qs);return;
+    const r=find(qLow,tm,SCX,MODE,BKX);
+    CUR_HEAD=`<p>Найдено: ${r.k.length}${MODE?" (лучшие совпадения)":""}</p>`;m.innerHTML=CUR_HEAD;list(r.k,r.qs,undefined,wb);return;
   }
   if(h=="#rnd"){const k=randKey();CUR_HEAD=`<h2>Случайный хадис</h2>`;m.innerHTML=CUR_HEAD+card(get(k),...k.split("."),null)+`<button style="width:100%" onclick="route()">Ещё один</button>`;CUR_ITEMS=[k];return}
   if(h=="#trash"){
-    const ks=[...HID],bks=[...DELB];
-    CUR_HEAD=`<h2>Корзина (${ks.length} зап., ${bks.length} книг)</h2>`+((ks.length||bks.length)?`<div class="bkbar"><button onclick="copyPurge()">📋 Скопировать список для чистки</button><button onclick="DELS.clear();DELB.clear();saveDel();scanDel();route()">Восстановить всё</button></div>`:"<p>Пусто.</p>");
+    const ks=trashRecs(),bks=[...DELB],mCnt=Object.keys(MRG).length;
+    CUR_HEAD=`<h2>Корзина (${ks.length} зап., ${bks.length} книг${mCnt?`, ${mCnt} склеек`:""})</h2>`+((ks.length||bks.length||mCnt)?`<div class="bkbar"><button onclick="copyPurge()">📋 Скопировать список для чистки</button>${(ks.length||bks.length)?`<button onclick="DELS.clear();DELB.clear();saveDel();scanDel();route()">Восстановить всё</button>`:""}</div>`:"<p>Пусто.</p>");
     let bkHtml=bks.map(n=>`<div class="card it"><span>📕 ${esc(n)}</span><button onclick="restoreBook('${esc(n).replace(/'/g,"\\'")}')">Восстановить</button></div>`).join("");
     m.innerHTML=CUR_HEAD+bkHtml;list(ks,null);return;
   }
-  if(h=="#bm"){CUR_HEAD=`<p>Закладки: ${bm.length}</p><button onclick="nav('#trash')">Корзина (${HID.size+DELB.size})</button>`;m.innerHTML=CUR_HEAD;list(bm,null);return}
+  if(h=="#bm"){const tc=trashCnt()+Object.keys(MRG).length;CUR_HEAD=`<p>Закладки: ${bm.length}</p><button onclick="nav('#trash')">Корзина (${tc})</button>`;m.innerHTML=CUR_HEAD;list(bm,null);return}
   if(h.startsWith("#sec-")){
     const si=+h.slice(5),s=D[si];
     m.innerHTML=`<h2>${esc(s.n)}</h2>`+s.b.map((b,j)=>DELB.has(b.n)?"":`<div class="card it" onclick="openBook(${si},${j})"><span>${esc(b.n)}</span><small>${bc(si,j)}</small></div>`).join("");
@@ -409,7 +555,8 @@ function route(keep){
     return;
   }
   let contHtml="";try{const lr=JSON.parse(localStorage.getItem(LR)||"null");if(lr&&lr.h)contHtml=`<div class="cont" onclick="nav('${lr.h}')"><div><b>Продолжить чтение</b><span>${esc(lr.n)}</span></div><small>→</small></div>`}catch(e){}
-  m.innerHTML=contHtml+D.map((s,i)=>`<div class="card it" onclick="nav('#sec-${i}')"><span>${esc(s.n)}</span><small>${s.b.reduce((n,b,j)=>n+bc(i,j),0)}</small></div>`).join("")+((HID.size+DELB.size)?`<button style="width:100%" onclick="nav('#trash')">🗑 Корзина (${HID.size+DELB.size})</button>`:"");
+  const tc=trashCnt();
+  m.innerHTML=contHtml+D.map((s,i)=>`<div class="card it" onclick="nav('#sec-${i}')"><span>${esc(s.n)}</span><small>${s.b.reduce((n,b,j)=>n+bc(i,j),0)}</small></div>`).join("")+((tc||Object.keys(MRG).length)?`<button style="width:100%" onclick="nav('#trash')">🗑 Корзина (${tc})</button>`:"");
 }
 
 function openBook(si,bj){SAVED_STACK.push({type:"sec",h:H,y:window.scrollY});nav("#book-"+si+"-"+bj)}
@@ -422,9 +569,10 @@ function restoreSaved(S){
     $("q").value=S.q;$("tm").value=S.tm;MODE=S.mode;$("sm").style.background=MODE?"var(--h)":"";
     page=S.page;TRASH=H=="#trash";OPEN=!!(S.q.trim()||S.tm)||H=="#bm"||H=="#rnd";
     m.innerHTML=S.head;
+    const wb=S.q.trim()?webBannerHtml(S.q.trim()):"";
     if(H=="#rnd"&&S.items.length){
       const k=S.items[0];m.innerHTML=S.head+card(get(k),...k.split("."),null)+`<button style="width:100%" onclick="route()">Ещё один</button>`;CUR_ITEMS=S.items;
-    }else{list(S.items,S.qs,S.page)}
+    }else{list(S.items,S.qs,S.page,wb)}
   }else{$("q").value="";$("tm").value="";route()}
   requestAnimationFrame(()=>requestAnimationFrame(()=>window.scrollTo(0,S.y)));
 }
@@ -459,6 +607,7 @@ m.addEventListener("click",e=>{if(!SEL)return;const c=e.target.closest(".card[da
 $("sl").onclick=()=>{SEL=!SEL;document.body.classList.toggle("sel",SEL);$("sl").style.background=SEL?"var(--h)":"";SELSET.clear();m.querySelectorAll(".card.on").forEach(c=>c.classList.remove("on"));updBar()};
 $("sx").onclick=()=>$("sl").click();
 $("sa").onclick=()=>{m.querySelectorAll(".card[data-k]").forEach(c=>{SELSET.add(c.dataset.k);c.classList.add("on")});updBar()};
+$("smg").onclick=()=>{if(SELSET.size<2)return;mergeKeys([...SELSET]);SELSET.clear();updBar()};
 let arm=0;$("sd").onclick=()=>{if(!SELSET.size)return;if(!arm){arm=1;$("sd").textContent="Точно удалить "+SELSET.size+"?";setTimeout(()=>{arm=0;$("sd").textContent="Удалить"},4000);return}arm=0;$("sd").textContent="Удалить";delKeys([...SELSET]);SELSET.clear();updBar()};
 $("sm").onclick=()=>{MODE=!MODE;$("sm").style.background=MODE?"var(--h)":"";$("q").placeholder=MODE?"Опишите своими словами, что помните…":"Поиск по любому слову…";route()};
 $("st").onclick=()=>closeMod("ov");
