@@ -1,18 +1,12 @@
-// Запуск: node tools/purge.mjs tools/purge_list.json
+// Запуск: node purge.mjs --auto  (или node purge.mjs purge_list.json)
 import fs from "fs";
 import zlib from "zlib";
 
-const listFile = process.argv[2] || "purge_list.json";
-if (!fs.existsSync(listFile)) {
-  console.error("Файл со списком удалённого не найден:", listFile);
-  console.error("Скопируйте JSON из Корзины в приложении и сохраните в", listFile);
-  process.exit(1);
-}
+const arg = process.argv[2] || "--auto";
+const listFile = arg === "--auto" ? "purge_list.json" : arg;
 
-const payload = JSON.parse(fs.readFileSync(listFile, "utf8"));
-const part = String(payload.part || "1");
-const delSet = new Set(payload.hashes || []);
-const delBooks = new Set(payload.books || []);
+const RE_ARABIC = /[\u0600-\u06FF\u0750-\u077F\u08A0-\u08FF\uFB50-\uFDFF\uFE70-\uFEFF]/;
+const RE_CYR = /[а-яА-ЯёЁ]/g;
 
 function th(t) {
   let a = 5381, b = 0;
@@ -25,45 +19,83 @@ function th(t) {
   return (a >>> 0).toString(36) + (b >>> 0).toString(36) + t.length;
 }
 
-const dataPath = `../app/src/main/assets/data${part}.bin`;
-const data = JSON.parse(zlib.gunzipSync(fs.readFileSync(dataPath)).toString("utf8"));
+let payload = null;
+if (fs.existsSync(listFile)) {
+  const raw = fs.readFileSync(listFile, "utf8").trim();
+  if (raw) payload = JSON.parse(raw);
+}
 
-let removedRecs = 0, removedBooks = 0;
-const newS = [];
-const newV = {};
+const partsToProcess = payload ? [String(payload.part || "1")] : ["1", "2"];
+if (arg === "--auto") {
+  for (const p of ["1", "2"]) if (!partsToProcess.includes(p)) partsToProcess.push(p);
+}
 
-data.s.forEach((S, si) => {
-  const newB = [];
-  S.b.forEach((B, bj) => {
-    if (delBooks.has(B.n)) {
-      removedBooks++;
-      removedRecs += B.r.length;
-      return;
-    }
-    const kept = [];
-    B.r.forEach((t, i) => {
-      if (delSet.has(th(t))) {
-        removedRecs++;
-      } else {
+for (const part of partsToProcess) {
+  const dataPath = `../app/src/main/assets/data${part}.bin`;
+  if (!fs.existsSync(dataPath)) continue;
+
+  const isTarget = payload && String(payload.part || "1") === part;
+  const delSet = new Set(isTarget ? (payload.hashes || []) : []);
+  const delBooks = new Set(isTarget ? (payload.books || []) : []);
+  const merges = isTarget ? (payload.merges || {}) : {};
+  const droppedByMerge = new Set();
+  for (const kh of Object.keys(merges)) {
+    (merges[kh].d || []).forEach(dh => droppedByMerge.add(dh));
+  }
+
+  const data = JSON.parse(zlib.gunzipSync(fs.readFileSync(dataPath)).toString("utf8"));
+  let removedRecs = 0, removedArabic = 0, removedBooks = 0, mergedCount = 0;
+  const newS = [];
+  const newV = {};
+
+  data.s.forEach((S, si) => {
+    const newB = [];
+    S.b.forEach((B, bj) => {
+      if (delBooks.has(B.n)) {
+        removedBooks++;
+        removedRecs += B.r.length;
+        return;
+      }
+      const kept = [];
+      B.r.forEach((t, i) => {
+        const h = th(t);
+        if (droppedByMerge.has(h) || delSet.has(h)) {
+          removedRecs++;
+          return;
+        }
+        let finalTxt = t;
+        if (merges[h]) {
+          finalTxt = merges[h].t;
+          mergedCount++;
+        }
+        const cyrCount = (finalTxt.match(RE_CYR) || []).length;
+        if (RE_ARABIC.test(finalTxt) && cyrCount < 3) {
+          removedArabic++;
+          return;
+        }
         const oldKey = `${si}.${bj}.${i}`;
         const newIdx = kept.length;
-        kept.push(t);
+        kept.push(finalTxt);
         if (data.v && data.v[oldKey]) {
           newV[`${newS.length}.${newB.length}.${newIdx}`] = data.v[oldKey];
         }
-      }
+      });
+      if (kept.length > 0) newB.push({ n: B.n, r: kept });
+      else removedBooks++;
     });
-    if (kept.length > 0) {
-      newB.push({ n: B.n, r: kept });
-    } else {
-      removedBooks++;
-    }
+    if (newB.length > 0) newS.push({ n: S.n, b: newB });
   });
-  if (newB.length > 0) {
-    newS.push({ n: S.n, b: newB });
-  }
-});
 
-const outBuf = zlib.gzipSync(Buffer.from(JSON.stringify({ s: newS, v: newV }), "utf8"), { level: 9 });
-fs.writeFileSync(dataPath, outBuf);
-console.log(`Готово! Часть ${part}: удалено записей: ${removedRecs}, удалено книг: ${removedBooks}`);
+  if (removedRecs || removedArabic || removedBooks || mergedCount) {
+    const outBuf = zlib.gzipSync(Buffer.from(JSON.stringify({ s: newS, v: newV }), "utf8"), { level: 9 });
+    fs.writeFileSync(dataPath, outBuf);
+    console.log(`Часть ${part}: объединено ${mergedCount}, удалено ${removedRecs}, арабских ${removedArabic}, книг ${removedBooks}`);
+  } else {
+    console.log(`Часть ${part}: изменений нет`);
+  }
+}
+
+if (arg === "--auto" && fs.existsSync(listFile)) {
+  fs.unlinkSync(listFile);
+  console.log("Removed", listFile);
+}
