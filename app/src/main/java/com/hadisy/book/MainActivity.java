@@ -47,20 +47,26 @@ public class MainActivity extends Activity {
     static String stripHtml(String html) {
         if (html == null) return "";
         String pre = html
-           .replaceAll("(?i)<br\\s*/?>", "\n")
-            .replaceAll("(?i)</p>", "\n")
-            .replaceAll("(?i)</div>", "\n");
+            .replaceAll("(?i)<br\s*/?>", "
+")
+            .replaceAll("(?i)</p>", "
+")
+            .replaceAll("(?i)</div>", "
+");
         String txt;
         if (Build.VERSION.SDK_INT >= 24) {
             txt = Html.fromHtml(pre, Html.FROM_HTML_MODE_LEGACY).toString();
         } else {
             txt = Html.fromHtml(pre).toString();
         }
-        return txt.replace(' ', ' ')
+        return txt.replace(' ', ' ')
             .replaceAll("[ \t]+", " ")
-            .replaceAll("\\n\\s*\\n+", "\n")
-            .trim(); }
-        static String httpGet(String urlStr) throws Exception {
+            .replaceAll("\n\s*\n+", "
+")
+            .trim();
+    }
+
+    static String httpGet(String urlStr) throws Exception {
         URL url = new URL(urlStr);
         HttpURLConnection c = (HttpURLConnection) url.openConnection();
         c.setInstanceFollowRedirects(true);
@@ -83,7 +89,8 @@ public class MainActivity extends Activity {
         StringBuilder sb = new StringBuilder();
         try (BufferedReader br = new BufferedReader(new InputStreamReader(c.getInputStream(), StandardCharsets.UTF_8))) {
             String line;
-            while ((line = br.readLine()) != null) sb.append(line).append('\n');
+            while ((line = br.readLine()) != null) sb.append(line).append('
+');
         }
         return sb.toString();
     }
@@ -200,6 +207,34 @@ public class MainActivity extends Activity {
                     e.printStackTrace();
                 }
             });
+        }
+        @JavascriptInterface public void checkUpdate(String repo, String cbId) {
+            new Thread(() -> {
+                JSONObject res = new JSONObject();
+                try {
+                    String body;
+                    try {
+                        body = httpGet("https://api.github.com/repos/" + repo + "/releases/latest");
+                    } catch (Exception e1) {
+                        String arrStr = httpGet("https://api.github.com/repos/" + repo + "/releases?per_page=1");
+                        JSONArray arr = new JSONArray(arrStr);
+                        if (arr.length() == 0) throw new Exception("Релизы не найдены");
+                        body = arr.getJSONObject(0).toString();
+                    }
+                    res.put("ok", true);
+                    res.put("data", new JSONObject(body));
+                } catch (Exception e) {
+                    try {
+                        res.put("ok", false);
+                        res.put("err", String.valueOf(e.getMessage()));
+                    } catch (Exception ignored) {}
+                }
+                final String b64 = Base64.encodeToString(res.toString().getBytes(StandardCharsets.UTF_8), Base64.NO_WRAP);
+                final String safeId = cbId.replaceAll("[^a-zA-Z0-9_]", "");
+                runOnUiThread(() -> {
+                    if (w != null) w.evaluateJavascript("window.__updRes&&window.__updRes('" + safeId + "','" + b64 + "')", null);
+                });
+            }).start();
         }
         @JavascriptInterface public void installUpdate(String apkUrl) {
             new Thread(() -> {
