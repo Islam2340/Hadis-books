@@ -18,23 +18,31 @@ button{font:inherit;font-size:14px;border:1px solid var(--b);background:var(--c)
 mark{background:var(--h);color:inherit}.src{color:var(--m);font-size:13px;margin-top:7px}
 .act{display:flex;gap:6px;margin-top:8px;flex-wrap:wrap}.act button{padding:5px 10px;font-size:13px}
 .st{color:var(--m);font-size:14px;margin:6px 0 10px}
+.wbox{background:var(--sb);border:1px solid var(--b);border-radius:12px;padding:12px 14px;margin:12px 0}
+.wbox b{display:block;margin-bottom:6px;font-size:15px}
+.wcard{border-left:3px solid var(--a)}
+.wtitle{font-weight:700;margin-bottom:6px;color:var(--a)}
+#tt{position:fixed;left:12px;right:12px;bottom:16px;display:none;justify-content:center;background:var(--t);color:var(--bg);padding:10px 14px;border-radius:12px;z-index:20;font-size:14px}
 </style></head><body>
-<div class="top"><h1>Хадисы и книги</h1><button id="upd" title="Проверить обновление">↻</button><button id="fz">Аа</button><button id="th">◐</button></div><div id="upb" style="display:none;background:var(--sb);border:1px solid var(--a);border-radius:12px;padding:10px 12px;margin:0 0 10px;font-size:14px"></div>
+<div class="top"><h1>Хадисы и книги</h1><button id="upd" title="Проверить обновление">↻</button><button id="fz">Аа</button><button id="th">◐</button></div>
+<div id="upb" style="display:none;background:var(--sb);border:1px solid var(--a);border-radius:12px;padding:10px 12px;margin:0 0 10px;font-size:14px"></div>
 <input id="q" type="search" placeholder="Быстрый поиск по обеим частям…">
-<div class="bar"><button id="sm">≈ по описанию</button><button id="rb">🔀 Случайный хадис</button><button id="cl" style="display:none">✕ Сбросить</button></div>
+<div class="bar"><button id="sm">≈ по описанию</button><button id="ws">🌐 В сети</button><button id="rb">🔀 Случайный</button><button id="cl" style="display:none">✕ Сбросить</button></div>
 <div id="out"></div>
+<div id="wout"></div>
 <div id="parts">
 <a class="p" href="part1.html"><b>Часть 1</b>Хадисы, предания, сборники<br><small>600 книг, 12 разделов, 25 002 записи</small></a>
 <a class="p" href="part2.html"><b>Часть 2</b>Большие книги и тафсиры<br><small>52 книги, 8 разделов, 39 831 запись</small></a>
 </div>
 <p style="text-align:center"><small id="ver"></small></p>
+<div id="tt"></div>
 <script>
 const P=["part1.html","part2.html"],DF=["data1.bin","data2.bin"],VF=["vectors1.bin","vectors2.bin"];
 const $=i=>document.getElementById(i),esc=s=>s.replace(/[&<>]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;"}[c]));
 const norm=s=>s.toLowerCase().replace(/ё/g,"е");
 const st=w=>w.length>5?w.slice(0,w.length-2):w.length>3?w.slice(0,w.length-1):w;
 const RE_SRC=/^[\(\[\s]*((этот\s+)?хадис\s+(прив[её]л|передал|согласован|достовер)|передал[иа]?\b|передано\s+(в|из)\b|прив[её]л[иа]?\b|(аль-|ан-|ат-)?(бухари|муслим|тирмизи|абу\s+дауд|насаи|ибн\s+маджа|ахмад|табарани|байхаки|хаким|дарими|альбани)\b|бихар|аль-кафи|нахдж|мизан|см\.\s|источник|сахих|достоверный|согласованный|муттафакун|сб\.\s*х\.)/i;
-const STOP=new Set("что как это где когда про там был была были его они для или чтобы кто мне такой такая такие которые который которая есть будет только если уже еще очень можно нужно помню вроде какой какая какие кажется говорилось говорил говорится того этого этой этом тому всех всем все свои своих при над под без чем ждет ему ней них ним тех тот эта эти себя себе нас вас нам вам быть бы же ли ни не да нет".split(" "));
+const STOP=new Set("что как это где когда про там был была были его они для или чтобы кто мне такой такая такие которые который которая есть будет только если уже еще очень можно нужно помню вроде какой какая какие кажется говорилось говорил говорится того этого этой этом тому всех всем все свои своих при над под без чем ждет ему ней них ним тех тот эта эти себя себе нас вас нам вам быть бы же ли ни не да нет хадис хадисе".split(" "));
 const SYN=[["молитва","намаз","салят"],["пост","ураза","сиям","рамадан"],["милостыня","садака","закят"],["смерть","умер","кончина","могила"],["жена","супруга","женщина"],["муж","супруг"],["дети","ребенок","сын","дочь"],["родители","мать","отец","мама"],["ад","огонь","геенна","джаханнам"],["рай","джанна"],["богатство","деньги","имущество","достаток"],["бедность","нищета","бедняк"],["гнев","злость","ярость"],["ложь","обман","лжец"],["сосед","соседи"],["пророк","посланник"],["знание","наука","ученый"],["терпение","стойкость","сабр"],["прощение","покаяние","тауба"],["клевета","сплетня","злословие"],["паломничество","хадж"],["война","битва","сражение","джихад"]];
 
 let fs=+(localStorage.getItem("hadis_fs")||2),tmIdx=+(localStorage.getItem("hadis_th")||0);
@@ -42,10 +50,11 @@ function applyPrefs(){document.body.classList.remove("s","d");if(tmIdx==1)docume
 applyPrefs();
 $("th").onclick=()=>{tmIdx=(tmIdx+1)%3;try{localStorage.setItem("hadis_th",tmIdx)}catch(e){}applyPrefs()};
 $("fz").onclick=()=>{fs=fs%3+1;try{localStorage.setItem("hadis_fs",fs)}catch(e){}applyPrefs()};
+function toast(t){const x=$("tt");x.textContent=t;x.style.display="flex";clearTimeout(window.tmt);window.tmt=setTimeout(()=>x.style.display="none",3500)}
 
 let SEM=null;
 const SEMP=(window.Android||/[?&]sem/.test(location.search))?import('./sem.js').then(x=>SEM=x).catch(()=>{}):Promise.resolve();
-let IDX=null,LOADP=null,VECS=[null,null],MODE=0,tt,curItems=[],curLimit=60,curRe=null,curCounts=[0,0],isRnd=false;
+let IDX=null,LOADP=null,VECS=[null,null],MODE=0,tt,curItems=[],curLimit=60,curRe=null,curCounts=[0,0],isRnd=false,WEB_ITEMS=[];
 
 function thash(t){let a=5381,b=0;const n=Math.min(t.length,300);for(let i=0;i<n;i++){const c=t.charCodeAt(i);a=((a<<5)+a+c)|0;b=(Math.imul(b,31)+c)|0}return(a>>>0).toString(36)+(b>>>0).toString(36)+t.length}
 function getDels(p){try{return new Set(JSON.parse(localStorage.getItem("del"+(p+1))||"[]"))}catch(e){return new Set()}}
@@ -54,9 +63,22 @@ async function loadPartData(p){
   const resp=await fetch(DF[p]);
   const r=await new Response(resp.body.pipeThrough(new DecompressionStream("gzip"))).json();
   const dels=getDels(p),arr=[];
-  r.s.forEach((S,si)=>S.b.forEach((B,bj)=>B.r.forEach((t,i)=>{
-    arr.push({p,k:si+"."+bj+"."+i,s:S.n,b:B.n,t,l:norm(t),hid:dels.size?dels.has(thash(t)):false});
+  let delb=new Set(),mrg={};
+  try{delb=new Set(JSON.parse(localStorage.getItem("delb"+(p+1))||"[]"))}catch(e){}
+  try{const x=JSON.parse(localStorage.getItem("mrg"+(p+1))||"null");if(x&&typeof x==="object")mrg=x}catch(e){}
+  const dropped=new Set();for(const kh in mrg)(mrg[kh].d||[]).forEach(dh=>dropped.add(dh));
+  r.s.forEach((S,si)=>S.b.forEach((B,bj)=>B.r.forEach((raw,i)=>{
+    const h=thash(raw),t=mrg[h]?mrg[h].t:raw;
+    const hid=delb.has(B.n)||dropped.has(h)||(dels.size&&(dels.has(h)||dels.has(thash(t))));
+    arr.push({p,k:si+"."+bj+"."+i,s:S.n,b:B.n,t,l:norm(t),hid});
   })));
+  try{
+    const u=JSON.parse(localStorage.getItem("uadd"+(p+1))||"null");
+    if(u&&u.hadiths)u.hadiths.forEach((uh,ui)=>{
+      const si=Math.min(Math.max(0,uh.s|0),r.s.length-1);
+      arr.push({p,k:si+".0.0",s:r.s[si].n,b:uh.bn||"Мои хадисы",t:uh.t,l:norm(uh.t),hid:false,u:1});
+    });
+  }catch(e){}
   return arr;
 }
 function ensureData(){
@@ -81,41 +103,153 @@ function fmtSnip(t,re){
   return nar+hi(mid.join("\n"))+src;
 }
 
+function parseQueryTerms(q){
+  const words=[];
+  q.split(/\s+/).forEach(w=>{w=norm(w).replace(/[^а-яa-z\-]/g,"");if(w.length>=3&&!STOP.has(w))words.push(w)});
+  const terms=[];
+  words.forEach((w,wi)=>{
+    const s=st(w);
+    if(s.length<3&&!SYN.some(g=>g.some(x=>st(x)===s)))return;
+    terms.push([s,1,wi,1]);
+    SYN.forEach(g=>{if(g.some(x=>st(x)===s))g.forEach(x=>{const t=st(x);if(t!==s)terms.push([t,.65,wi,0])})});
+  });
+  const bigrams=[];
+  for(let i=0;i<words.length-1;i++)bigrams.push([st(words[i]),st(words[i+1])]);
+  return{words,terms,bigrams};
+}
+
+function lexMatch(lowText,parsed){
+  if(!parsed.words.length)return{cov:0,exactCov:0,phrase:0,hits:0};
+  const exactW=new Set(),anyW=new Set();
+  for(let i=0;i<parsed.terms.length;i++){
+    const T=parsed.terms[i];
+    if(lowText.indexOf(T[0])>=0){
+      anyW.add(T[2]);
+      if(T[3])exactW.add(T[2]);
+    }
+  }
+  const exactCnt=exactW.size,synCnt=anyW.size-exactCnt;
+  let ph=0;
+  for(let i=0;i<parsed.bigrams.length;i++){
+    const a=lowText.indexOf(parsed.bigrams[i][0]);
+    if(a>=0){
+      const b=lowText.indexOf(parsed.bigrams[i][1],a);
+      if(b>=0&&b-a<35)ph++;
+    }
+  }
+  const n=parsed.words.length;
+  return{
+    cov:(exactCnt+0.65*synCnt)/n,
+    exactCov:exactCnt/n,
+    phrase:parsed.bigrams.length?ph/parsed.bigrams.length:0,
+    hits:anyW.size
+  };
+}
+
 function rankFallback(q,parts){
-  const words=[];q.split(/\s+/).forEach(w=>{w=norm(w).replace(/[^а-яa-z\-]/g,"");if(w.length>=3&&!STOP.has(w))words.push(w)});
-  if(!words.length)return{items:[],counts:[0,0]};
-  const terms=[];words.forEach((w,wi)=>{const s=st(w);if(s.length<4&&!SYN.some(g=>g.some(x=>st(x)===s)))return;terms.push([s,1,wi]);SYN.forEach(g=>{if(g.some(x=>st(x)===s))g.forEach(x=>{const t=st(x);if(t!==s)terms.push([t,.6,wi])})})});
-  const df=terms.map(()=>0),cand=[],counts=[0,0];let N=0;
+  const parsed=parseQueryTerms(q);
+  if(!parsed.words.length)return{items:[],counts:[0,0]};
+  const df=parsed.terms.map(()=>0),cand=[],counts=[0,0];let N=0;
   parts.forEach((arr,p)=>arr.forEach(x=>{
     if(x.hid)return;N++;let hs=null;
-    terms.forEach((T,ti)=>{const pos=x.l.indexOf(T[0]);if(pos<0)return;let c=1;for(let j=x.l.indexOf(T[0],pos+1);j>=0&&c<3;j=x.l.indexOf(T[0],j+1))c++;(hs=hs||[]).push([ti,c]);df[ti]++});
+    parsed.terms.forEach((T,ti)=>{const pos=x.l.indexOf(T[0]);if(pos<0)return;let c=1;for(let j=x.l.indexOf(T[0],pos+1);j>=0&&c<3;j=x.l.indexOf(T[0],j+1))c++;(hs=hs||[]).push([ti,c]);df[ti]++});
     if(hs){cand.push([x,hs]);counts[p]++}
   }));
-  const sco=cand.map(([x,hs])=>{let v=0;const W=new Set;hs.forEach(([ti,c])=>{const T=terms[ti];v+=T[1]*Math.log(1+N/df[ti])*(1+.3*(c-1));W.add(T[2])});return[x,v*Math.pow(.3+W.size/words.length,2)/Math.pow(1+x.l.length/1500,.3)]}).sort((a,b)=>b[1]-a[1]).slice(0,200);
+  const sco=cand.map(([x,hs])=>{
+    let v=0;const W=new Set(),EX=new Set();
+    hs.forEach(([ti,c])=>{const T=parsed.terms[ti];v+=T[1]*Math.log(1+N/df[ti])*(1+.25*(c-1));W.add(T[2]);if(T[3])EX.add(T[2])});
+    const lm=lexMatch(x.l,parsed);
+    const score=(W.size*10)+(EX.size*4)+(lm.phrase*6)+v/Math.pow(1+x.l.length/1500,.25);
+    return[x,score];
+  }).sort((a,b)=>b[1]-a[1]).slice(0,220);
   return{items:sco.map(a=>a[0]),counts};
 }
 
+function openExt(url){if(window.Android&&Android.openUrl)Android.openUrl(url);else window.open(url,"_blank")}
+function webBannerHtml(q){
+  const enc=encodeURIComponent(q),encY=encodeURIComponent("хадис "+q);
+  return `<div class="wbox"><b>Не нашли нужное в своих книгах?</b><div class="bar" style="margin:4px 0 0"><button onclick="searchWeb()" style="background:var(--a);color:#fff;border-color:var(--a)">🌐 Найти в сети (внутри)</button><button onclick="openExt('https://yandex.ru/search/?text=${encY}')">Яндекс</button><button onclick="openExt('https://hadis.uk/?s=${enc}')">hadis.uk</button></div></div>`;
+}
+
 function renderResults(){
+  const q=$("q").value.trim();
   const sl=curItems.slice(0,curLimit);
-  const head=`<div class="st">Найдено: часть 1 — ${curCounts[0]}, часть 2 — ${curCounts[1]}${MODE?" (по смыслу)":""}</div>`;
+  const head=`<div class="st">Найдено: часть 1 — ${curCounts[0]}, часть 2 — ${curCounts[1]}${MODE?" (по описанию и совпадениям)":""}</div>`;
   const cards=sl.map(x=>`<div class="card"><div style="cursor:pointer" onclick="openR(${x.p},'${x.k}')">${fmtSnip(x.t,curRe)}</div><div class="src">Часть ${x.p+1} · ${esc(x.s)} · ${esc(x.b)}</div><div class="act"><button onclick="openR(${x.p},'${x.k}')">Открыть в книге</button></div></div>`).join("");
-  const more=curItems.length>sl.length?`<button id="mo" style="width:100%;margin-bottom:16px">Показать ещё (${curItems.length-sl.length})</button>`:"";
-  $("out").innerHTML=head+cards+more;
+  const more=curItems.length>sl.length?`<button id="mo" style="width:100%;margin-bottom:12px">Показать ещё (${curItems.length-sl.length})</button>`:"";
+  $("out").innerHTML=head+cards+more+webBannerHtml(q);
   const mo=$("mo");if(mo)mo.onclick=()=>{curLimit+=60;renderResults()};
+}
+
+let webSeq=0;
+function decodeB64Utf8(b64){const bin=atob(b64),bytes=new Uint8Array(bin.length);for(let i=0;i<bin.length;i++)bytes[i]=bin.charCodeAt(i);return new TextDecoder("utf-8").decode(bytes)}
+window.__webRes=(id,b64)=>{
+  if(id!=="w"+webSeq)return;
+  try{
+    const data=JSON.parse(decodeB64Utf8(b64));
+    renderWebResults(data.items||[],data.err);
+  }catch(e){renderWebResults([],String(e))}
+};
+
+function renderWebResults(items,err){
+  WEB_ITEMS=items;
+  const q=$("q").value.trim(),encY=encodeURIComponent("хадис "+q);
+  if(!items.length){
+    $("wout").innerHTML=`<div class="wbox"><b>В онлайн-базах по этому запросу ничего не нашлось${err?" ("+esc(err)+")":""}.</b><button onclick="openExt('https://yandex.ru/search/?text=${encY}')" style="margin-top:6px">🌐 Открыть поиск в Яндексе</button></div>`;
+    return;
+  }
+  $("wout").innerHTML=`<div class="st">🌐 Найдено в сети: ${items.length}</div>`+items.map((x,i)=>`<div class="card wcard">${x.title?`<div class="wtitle">${esc(x.title)}</div>`:""}<div>${fmtSnip(x.text,curRe)}</div><div class="src">🌐 ${esc(x.site||"Интернет")}</div><div class="act"><button id="wsav${i}" onclick="saveWebHadith(${i})" style="background:var(--a);color:#fff;border-color:var(--a)">＋ Добавить к себе</button><button onclick="cpWeb(${i})">Копировать</button>${x.link?`<button onclick="openExt('${esc(x.link)}')">Открыть сайт</button>`:""}</div></div>`).join("");
+}
+
+function saveWebHadith(i){
+  const x=WEB_ITEMS[i];if(!x)return;
+  const full=(x.title?x.title+"\n":"")+x.text+(x.site?"\nИсточник: "+x.site:"");
+  try{
+    const u=JSON.parse(localStorage.getItem("uadd1")||'{"books":[],"hadiths":[]}');
+    u.hadiths=u.hadiths||[];
+    u.hadiths.push({s:11,bn:"Найдено в сети",t:full});
+    localStorage.setItem("uadd1",JSON.stringify(u));
+    if(IDX&&IDX[0])IDX[0].push({p:0,k:"11.0.0",s:"Общие сборники и наставления",b:"Найдено в сети",t:full,l:norm(full),hid:false,u:1});
+    const btn=$("wsav"+i);if(btn){btn.textContent="✓ Сохранено";btn.disabled=true;btn.style.opacity=".7"}
+    toast("Сохранено в Часть 1 → «Найдено в сети»");
+  }catch(e){toast("Ошибка сохранения: "+e)}
+}
+function cpWeb(i){const x=WEB_ITEMS[i];if(!x)return;const t=(x.title?x.title+"\n":"")+x.text;window.Android?Android.copy(t):navigator.clipboard&&navigator.clipboard.writeText(t);toast("Скопировано")}
+
+async function searchWeb(){
+  const q=$("q").value.trim();
+  if(!q){toast("Введите запрос в строку поиска");$("q").focus();return}
+  $("parts").style.display="none";$("cl").style.display="";
+  $("wout").innerHTML="<p class='st'>🌐 Ищу в онлайн-базах хадисов…</p>";
+  const myId="w"+(++webSeq);
+  if(window.Android&&Android.webSearch){
+    Android.webSearch(q,myId);
+  }else{
+    try{
+      const r=await fetch("https://hadis.uk/wp-json/wp/v2/posts?search="+encodeURIComponent(q)+"&per_page=8&_fields=title,content,link");
+      const arr=await r.json();
+      const tmp=document.createElement("div");
+      const items=arr.map(p=>{tmp.innerHTML=p.title.rendered;const title=tmp.textContent.trim();tmp.innerHTML=p.content.rendered;const text=tmp.textContent.trim().slice(0,1800);return{title,text,link:p.link,site:"hadis.uk"}});
+      renderWebResults(items);
+    }catch(e){renderWebResults([],String(e))}
+  }
 }
 
 async function go(restoreState){
   const q=$("q").value.trim();isRnd=false;
   $("parts").style.display=q?"none":"";
   $("cl").style.display=q?"":"none";
+  $("wout").innerHTML="";
   if(!q){$("out").innerHTML="";curItems=[];return}
   if(!IDX)$("out").innerHTML="<p class='st'>Загрузка базы…</p>";
   const parts=await ensureData();
   if($("q").value.trim()!=q)return;
   if(!restoreState)curLimit=60;
+  const parsed=parseQueryTerms(q);
   const ws=q.split(/\s+/).filter(Boolean);
   const qs=ws.map(w=>st(norm(w)));
-  const hiWords=ws.filter(w=>w.length>2).map(w=>st(norm(w)).replace(/[.*+?^${}()|[\]\\]/g,"\\$&").replace(/е/g,"[её]"));
+  const hiStems=MODE?parsed.terms.map(t=>t[0]):ws.filter(w=>w.length>2).map(w=>st(norm(w)));
+  const hiWords=[...new Set(hiStems)].filter(w=>w.length>=3).map(w=>w.replace(/[.*+?^${}()|[\]\\]/g,"\\$&").replace(/е/g,"[её]"));
   curRe=hiWords.length?new RegExp("("+hiWords.join("|")+")[а-яёa-z]*","gi"):null;
 
   if(MODE){
@@ -123,22 +257,25 @@ async function go(restoreState){
     let usedSem=false;
     if(SEM){
       try{
-        if(!VECS[0])$("out").innerHTML="<p class='st'>Ищу по смыслу…</p>";
+        if(!VECS[0])$("out").innerHTML="<p class='st'>Ищу по описанию…</p>";
         const qv=Array.from(await SEM.embed(q));
         if($("q").value.trim()!=q)return;
         const [v0,v1]=await Promise.all([loadVec(0),loadVec(1)]);
         const scored=[],cnt=[0,0];
         [v0,v1].forEach((v,p)=>{
-          const arr=parts[p];if(arr.length!==v.N)throw new Error("mismatch");
+          const arr=parts[p];const lim=Math.min(arr.length,v.N);
           const Dm=v.Dm;
-          for(let n=0;n<v.N;n++){
+          for(let n=0;n<lim;n++){
             if(arr[n].hid)continue;
             let d=0;const o=n*Dm;for(let j=0;j<Dm;j++)d+=qv[j]*v.q[o+j];
-            scored.push([arr[n],d*v.sc[n]]);
+            const semVal=d*v.sc[n];
+            const lm=lexMatch(arr[n].l,parsed);
+            const hybrid=semVal+0.42*lm.cov+0.18*lm.exactCov+0.12*lm.phrase;
+            scored.push([arr[n],hybrid]);
           }
         });
         scored.sort((a,b)=>b[1]-a[1]);
-        const top=scored.slice(0,180);
+        const top=scored.slice(0,220);
         curItems=top.map(a=>{cnt[a[0].p]++;return a[0]});
         curCounts=cnt;usedSem=true;
       }catch(e){SEM=null}
@@ -178,7 +315,7 @@ function openR(p,k){
 }
 
 async function rnd(){
-  $("q").value="";isRnd=true;$("parts").style.display="none";$("cl").style.display="";
+  $("q").value="";isRnd=true;$("parts").style.display="none";$("cl").style.display="";$("wout").innerHTML="";
   if(!IDX)$("out").innerHTML="<p class='st'>Загрузка…</p>";
   const parts=await ensureData();
   const arr=parts[0];let x=arr[0];
@@ -187,40 +324,38 @@ async function rnd(){
 }
 
 function clearView(){
-  $("q").value="";isRnd=false;curItems=[];$("out").innerHTML="";$("parts").style.display="";$("cl").style.display="none";
+  $("q").value="";isRnd=false;curItems=[];$("out").innerHTML="";$("wout").innerHTML="";$("parts").style.display="";$("cl").style.display="none";
   try{sessionStorage.removeItem("idx_state")}catch(e){}
 }
 
 $("rb").onclick=rnd;
+$("ws").onclick=searchWeb;
 $("cl").onclick=clearView;
 $("q").oninput=()=>{clearTimeout(tt);tt=setTimeout(()=>go(false),180)};
 $("sm").onclick=()=>{MODE=!MODE;$("sm").style.background=MODE?"var(--h)":"";$("q").placeholder=MODE?"Опишите своими словами, что помните…":"Быстрый поиск по обеим частям…";if($("q").value.trim())go(false)};
 
 window.__onBack=()=>{
-  if($("q").value.trim()||isRnd){clearView();return}
+  if($("q").value.trim()||isRnd||$("wout").innerHTML){clearView();return}
   if(window.Android)Android.exit();
 };
 
-// Restore previous search & exact scroll position when returning from a hadith
 try{
   const raw=sessionStorage.getItem("idx_state");
   if(raw){
     sessionStorage.removeItem("idx_state");
-    const st=JSON.parse(raw);
-    if(st&&st.q){
-      $("q").value=st.q;
-      if(st.mode){MODE=1;$("sm").style.background="var(--h)";$("q").placeholder="Опишите своими словами, что помните…"}
-      if(st.limit)curLimit=st.limit;
-      go(st);
+    const stObj=JSON.parse(raw);
+    if(stObj&&stObj.q){
+      $("q").value=stObj.q;
+      if(stObj.mode){MODE=1;$("sm").style.background="var(--h)";$("q").placeholder="Опишите своими словами, что помните…"}
+      if(stObj.limit)curLimit=stObj.limit;
+      go(stObj);
     }
   }
 }catch(e){}
 
-// Preload database in background for instant first search
 setTimeout(()=>ensureData().catch(()=>{}),250);
 if(window.Android&&Android.version)$('ver').textContent='Версия '+Android.version();
 
-// In-app updater via GitHub Releases
 const REPO="Islam2340/Hadis-books";
 async function checkUpd(manual){
   const box=$("upb");
@@ -257,5 +392,4 @@ window.__updProg=p=>{const el=$("upst");if(el)el.textContent=p>=100?"Загру�
 window.__updErr=e=>{const box=$("upb");if(box){box.style.display="block";box.textContent="Ошибка загрузки: "+e}};
 $("upd").onclick=()=>checkUpd(true);
 if(window.Android)setTimeout(()=>checkUpd(false),2000);
-
 </script></body></html>
