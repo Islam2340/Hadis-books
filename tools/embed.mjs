@@ -4,7 +4,7 @@ import zlib from "zlib";
 env.cacheDir = "./models";
 const [srcFile, out] = process.argv.slice(2);
 let gzBuf;
-if (srcFile.endsWith(".gz")) {
+if (srcFile.endsWith(".gz") || srcFile.endsWith(".bin")) {
   gzBuf = fs.readFileSync(srcFile);
 } else {
   const src = fs.readFileSync(srcFile, "utf8");

@@ -25,7 +25,7 @@ function th(t) {
   return (a >>> 0).toString(36) + (b >>> 0).toString(36) + t.length;
 }
 
-const dataPath = `../app/src/main/assets/data${part}.json.gz`;
+const dataPath = `../app/src/main/assets/data${part}.bin`;
 const data = JSON.parse(zlib.gunzipSync(fs.readFileSync(dataPath)).toString("utf8"));
 
 let removedRecs = 0, removedBooks = 0;

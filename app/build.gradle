@@ -10,6 +10,9 @@ android {
         versionCode vc
         versionName "1." + vc
     }
+    androidResources {
+        noCompress 'bin', 'wasm', 'onnx'
+    }
     signingConfigs {
         debug {
             storeFile file("keystore.jks")

@@ -115,7 +115,7 @@ function mergeUserContent(){
 }
 
 async function init(){
-  const resp=await fetch(PNUM=="2"?"data2.json.gz":"data1.json.gz");
+  const resp=await fetch(PNUM=="2"?"data2.bin":"data1.bin");
   const r=await new Response(resp.body.pipeThrough(new DecompressionStream("gzip"))).json();
   D=r.s;V=r.v;
   mergeUserContent();

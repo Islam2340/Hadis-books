@@ -19,7 +19,7 @@ mark{background:var(--h);color:inherit}.src{color:var(--m);font-size:13px;margin
 .act{display:flex;gap:6px;margin-top:8px;flex-wrap:wrap}.act button{padding:5px 10px;font-size:13px}
 .st{color:var(--m);font-size:14px;margin:6px 0 10px}
 </style></head><body>
-<div class="top"><h1>Хадисы и книги</h1><button id="fz">Аа</button><button id="th">◐</button></div>
+<div class="top"><h1>Хадисы и книги</h1><button id="upd" title="Проверить обновление">↻</button><button id="fz">Аа</button><button id="th">◐</button></div><div id="upb" style="display:none;background:var(--sb);border:1px solid var(--a);border-radius:12px;padding:10px 12px;margin:0 0 10px;font-size:14px"></div>
 <input id="q" type="search" placeholder="Быстрый поиск по обеим частям…">
 <div class="bar"><button id="sm">≈ по описанию</button><button id="rb">🔀 Случайный хадис</button><button id="cl" style="display:none">✕ Сбросить</button></div>
 <div id="out"></div>
@@ -29,7 +29,7 @@ mark{background:var(--h);color:inherit}.src{color:var(--m);font-size:13px;margin
 </div>
 <p style="text-align:center"><small id="ver"></small></p>
 <script>
-const P=["part1.html","part2.html"],DF=["data1.json.gz","data2.json.gz"],VF=["vectors1.bin","vectors2.bin"];
+const P=["part1.html","part2.html"],DF=["data1.bin","data2.bin"],VF=["vectors1.bin","vectors2.bin"];
 const $=i=>document.getElementById(i),esc=s=>s.replace(/[&<>]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;"}[c]));
 const norm=s=>s.toLowerCase().replace(/ё/g,"е");
 const st=w=>w.length>5?w.slice(0,w.length-2):w.length>3?w.slice(0,w.length-1):w;
@@ -219,4 +219,43 @@ try{
 // Preload database in background for instant first search
 setTimeout(()=>ensureData().catch(()=>{}),250);
 if(window.Android&&Android.version)$('ver').textContent='Версия '+Android.version();
+
+// In-app updater via GitHub Releases
+const REPO="Islam2340/Hadis-books";
+async function checkUpd(manual){
+  const box=$("upb");
+  if(manual){box.style.display="block";box.textContent="Проверяю обновления…"}
+  try{
+    const r=await fetch(`https://api.github.com/repos/${REPO}/releases/latest`,{cache:"no-store"});
+    if(!r.ok)throw new Error("нет релизов ("+r.status+")");
+    const j=await r.json();
+    const tag=(j.tag_name||"").trim();
+    const m=tag.match(/(\d+)$/);
+    const remoteVc=m?parseInt(m[1],10):0;
+    const curVc=(window.Android&&Android.versionCode)?Android.versionCode():0;
+    const asset=(j.assets||[]).find(a=>a.name&&a.name.endsWith(".apk"));
+    if(asset&&remoteVc>curVc){
+      box.style.display="block";
+      box.innerHTML=`<div><b>Доступно обновление ${esc(tag)}</b></div><div style="margin-top:6px;display:flex;gap:8px;align-items:center"><button id="doUpd" style="background:var(--a);color:#fff;border-color:var(--a)">Скачать и установить</button><button onclick="$('upb').style.display='none'">Позже</button></div>`;
+      $("doUpd").onclick=()=>{
+        if(window.Android&&Android.installUpdate){
+          box.innerHTML=`<div id="upst">Загрузка обновления: 0%</div>`;
+          Android.installUpdate(asset.browser_download_url);
+        }else{
+          location.href=asset.browser_download_url;
+        }
+      };
+    }else if(manual){
+      box.style.display="block";
+      box.innerHTML=`У вас последняя версия (${esc(tag||"актуальная")}). <button onclick="$('upb').style.display='none'" style="margin-left:8px;padding:3px 8px">Ок</button>`;
+    }
+  }catch(e){
+    if(manual){box.style.display="block";box.innerHTML=`Не удалось проверить обновление: ${esc(String(e.message||e))} <button onclick="$('upb').style.display='none'" style="margin-left:8px;padding:3px 8px">Ок</button>`}
+  }
+}
+window.__updProg=p=>{const el=$("upst");if(el)el.textContent=p>=100?"Загрузка завершена, открываю установщик…":`Загрузка обновления: ${p}%`};
+window.__updErr=e=>{const box=$("upb");if(box){box.style.display="block";box.textContent="Ошибка загрузки: "+e}};
+$("upd").onclick=()=>checkUpd(true);
+if(window.Android)setTimeout(()=>checkUpd(false),2000);
+
 </script></body></html>

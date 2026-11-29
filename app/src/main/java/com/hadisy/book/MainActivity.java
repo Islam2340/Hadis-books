@@ -22,8 +22,14 @@ import android.webkit.WebSettings;
 import android.webkit.WebView;
 import android.webkit.WebViewClient;
 import java.io.ByteArrayInputStream;
+import java.io.File;
+import java.io.FileOutputStream;
 import java.io.InputStream;
 import java.io.OutputStream;
+import java.net.HttpURLConnection;
+import java.net.URL;
+import java.util.HashMap;
+import java.util.Map;
 
 public class MainActivity extends Activity {
     WebView w;
@@ -35,6 +41,9 @@ public class MainActivity extends Activity {
         @JavascriptInterface public void exit() { runOnUiThread(() -> finish()); }
         @JavascriptInterface public String version() {
             try { return getPackageManager().getPackageInfo(getPackageName(), 0).versionName; } catch (Exception e) { return ""; }
+        }
+        @JavascriptInterface public int versionCode() {
+            try { return getPackageManager().getPackageInfo(getPackageName(), 0).versionCode; } catch (Exception e) { return 0; }
         }
         @JavascriptInterface public void copy(String t) {
             ClipboardManager c = (ClipboardManager) getSystemService(Context.CLIPBOARD_SERVICE);
@@ -80,6 +89,56 @@ public class MainActivity extends Activity {
                 }
             });
         }
+        @JavascriptInterface public void installUpdate(String apkUrl) {
+            new Thread(() -> {
+                try {
+                    URL url = new URL(apkUrl);
+                    HttpURLConnection c = (HttpURLConnection) url.openConnection();
+                    c.setInstanceFollowRedirects(true);
+                    c.setConnectTimeout(15000);
+                    c.setReadTimeout(30000);
+                    int code = c.getResponseCode();
+                    int redir = 0;
+                    while ((code == 301 || code == 302 || code == 303 || code == 307 || code == 308) && redir++ < 5) {
+                        String loc = c.getHeaderField("Location");
+                        c.disconnect();
+                        c = (HttpURLConnection) new URL(loc).openConnection();
+                        c.setConnectTimeout(15000);
+                        c.setReadTimeout(30000);
+                        code = c.getResponseCode();
+                    }
+                    long total = c.getContentLengthLong();
+                    File out = new File(getCacheDir(), "update.apk");
+                    try (InputStream in = c.getInputStream(); FileOutputStream fos = new FileOutputStream(out)) {
+                        byte[] buf = new byte[16384];
+                        long got = 0;
+                        int n, lastPct = -1;
+                        while ((n = in.read(buf)) > 0) {
+                            fos.write(buf, 0, n);
+                            got += n;
+                            if (total > 0) {
+                                int pct = (int) (got * 100 / total);
+                                if (pct != lastPct) {
+                                    lastPct = pct;
+                                    final int p = pct;
+                                    runOnUiThread(() -> w.evaluateJavascript("window.__updProg&&window.__updProg(" + p + ")", null));
+                                }
+                            }
+                        }
+                    }
+                    runOnUiThread(() -> {
+                        w.evaluateJavascript("window.__updProg&&window.__updProg(100)", null);
+                        Intent i = new Intent(Intent.ACTION_VIEW);
+                        i.setDataAndType(Uri.parse("content://com.hadisy.book.apk/update.apk"), "application/vnd.android.package-archive");
+                        i.addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION | Intent.FLAG_ACTIVITY_NEW_TASK);
+                        startActivity(i);
+                    });
+                } catch (Exception e) {
+                    final String msg = String.valueOf(e.getMessage()).replace("'", "");
+                    runOnUiThread(() -> w.evaluateJavascript("window.__updErr&&window.__updErr('" + msg + "')", null));
+                }
+            }).start();
+        }
     }
 
     static String mime(String f) {
@@ -122,7 +181,9 @@ public class MainActivity extends Activity {
                 try {
                     InputStream in = getAssets().open(f);
                     String m = mime(f);
-                    return new WebResourceResponse(m, m.startsWith("text") ? "utf-8" : null, in);
+                    Map<String, String> hdr = new HashMap<>();
+                    hdr.put("Access-Control-Allow-Origin", "*");
+                    return new WebResourceResponse(m, m.startsWith("text") ? "utf-8" : null, 200, "OK", hdr, in);
                 } catch (Exception e) {
                     return new WebResourceResponse("text/plain", "utf-8", 404, "Not Found", null, new ByteArrayInputStream(new byte[0]));
                 }
