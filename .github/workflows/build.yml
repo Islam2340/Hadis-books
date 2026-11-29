@@ -71,7 +71,7 @@ jobs:
         run: |
           VC=$((100 + ${{ github.run_number }}))
           echo "Building versionCode=$VC"
-          gradle assembleDebug -Pvc=$VC --no-daemon
+          GRADLE_OPTS="-Xmx4g" gradle assembleDebug -Pvc=$VC -Dorg.gradle.jvmargs="-Xmx4g" --no-daemon
       - uses: actions/upload-artifact@v4
         with:
           name: hadisy-apk
