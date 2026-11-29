@@ -58,7 +58,7 @@ public class MainActivity extends Activity {
         }
         return txt.replace(' ', ' ')
             .replaceAll("[ \t]+", " ")
-            .replaceAll("\n\s*\n+", "\n")
+            .replaceAll("\\n\\s*\\n+", "\n")
             .trim(); }
         static String httpGet(String urlStr) throws Exception {
         URL url = new URL(urlStr);
