@@ -11,6 +11,7 @@ import android.os.Build;
 import android.os.Bundle;
 import android.os.Environment;
 import android.provider.MediaStore;
+import android.text.Html;
 import android.util.Base64;
 import android.view.HapticFeedbackConstants;
 import android.webkit.JavascriptInterface;
@@ -21,21 +22,103 @@ import android.webkit.WebResourceResponse;
 import android.webkit.WebSettings;
 import android.webkit.WebView;
 import android.webkit.WebViewClient;
+import java.io.BufferedReader;
 import java.io.ByteArrayInputStream;
 import java.io.File;
 import java.io.FileOutputStream;
 import java.io.InputStream;
+import java.io.InputStreamReader;
 import java.io.OutputStream;
 import java.net.HttpURLConnection;
 import java.net.URL;
+import java.net.URLEncoder;
+import java.nio.charset.StandardCharsets;
 import java.util.HashMap;
 import java.util.Map;
+import org.json.JSONArray;
+import org.json.JSONObject;
 
 public class MainActivity extends Activity {
     WebView w;
     ValueCallback<Uri[]> fileCb;
     static final int REQ_FILE = 101;
     static final String HOST = "appassets.androidplatform.net";
+
+    static String stripHtml(String html) {
+        if (html == null) return "";
+        String pre = html
+            .replaceAll("(?i)<br\s*/?>", "
+")
+            .replaceAll("(?i)</p>", "
+")
+            .replaceAll("(?i)</div>", "
+");
+        String txt;
+        if (Build.VERSION.SDK_INT >= 24) {
+            txt = Html.fromHtml(pre, Html.FROM_HTML_MODE_LEGACY).toString();
+        } else {
+            txt = Html.fromHtml(pre).toString();
+        }
+        return txt.replace(' ', ' ')
+            .replaceAll("[ \t]+", " ")
+            .replaceAll("\n\s*\n+", "
+")
+            .trim();
+    }
+
+    static String httpGet(String urlStr) throws Exception {
+        URL url = new URL(urlStr);
+        HttpURLConnection c = (HttpURLConnection) url.openConnection();
+        c.setInstanceFollowRedirects(true);
+        c.setConnectTimeout(10000);
+        c.setReadTimeout(12000);
+        c.setRequestProperty("User-Agent", "Mozilla/5.0 (Linux; Android 14) AppleWebKit/537.36 Chrome/120.0 Mobile Safari/537.36");
+        c.setRequestProperty("Accept", "application/json");
+        int code = c.getResponseCode();
+        int redir = 0;
+        while ((code == 301 || code == 302 || code == 303 || code == 307 || code == 308) && redir++ < 4) {
+            String loc = c.getHeaderField("Location");
+            c.disconnect();
+            c = (HttpURLConnection) new URL(loc).openConnection();
+            c.setConnectTimeout(10000);
+            c.setReadTimeout(12000);
+            c.setRequestProperty("User-Agent", "Mozilla/5.0 (Linux; Android 14) AppleWebKit/537.36 Chrome/120.0 Mobile Safari/537.36");
+            code = c.getResponseCode();
+        }
+        if (code < 200 || code >= 300) throw new Exception("HTTP " + code);
+        StringBuilder sb = new StringBuilder();
+        try (BufferedReader br = new BufferedReader(new InputStreamReader(c.getInputStream(), StandardCharsets.UTF_8))) {
+            String line;
+            while ((line = br.readLine()) != null) sb.append(line).append('
+');
+        }
+        return sb.toString();
+    }
+
+    static void fetchWpSource(String baseUrl, String siteLabel, String encodedQ, JSONArray out) {
+        try {
+            String json = httpGet(baseUrl + "/wp-json/wp/v2/posts?search=" + encodedQ + "&per_page=8&_fields=title,content,excerpt,link");
+            JSONArray arr = new JSONArray(json);
+            for (int i = 0; i < arr.length(); i++) {
+                JSONObject p = arr.getJSONObject(i);
+                String title = stripHtml(p.optJSONObject("title") != null ? p.getJSONObject("title").optString("rendered", "") : "");
+                String content = stripHtml(p.optJSONObject("content") != null ? p.getJSONObject("content").optString("rendered", "") : "");
+                if (content.length() < 30) {
+                    content = stripHtml(p.optJSONObject("excerpt") != null ? p.getJSONObject("excerpt").optString("rendered", "") : "");
+                }
+                if (content.length() > 1800) content = content.substring(0, 1800) + "…";
+                String link = p.optString("link", "");
+                if (content.length() > 15) {
+                    JSONObject item = new JSONObject();
+                    item.put("title", title);
+                    item.put("text", content);
+                    item.put("link", link);
+                    item.put("site", siteLabel);
+                    out.put(item);
+                }
+            }
+        } catch (Exception ignored) {}
+    }
 
     class Bridge {
         @JavascriptInterface public void exit() { runOnUiThread(() -> finish()); }
@@ -53,6 +136,42 @@ public class MainActivity extends Activity {
             runOnUiThread(() -> {
                 if (w != null) w.performHapticFeedback(HapticFeedbackConstants.CLOCK_TICK);
             });
+        }
+        @JavascriptInterface public void openUrl(String url) {
+            runOnUiThread(() -> {
+                try {
+                    Intent i = new Intent(Intent.ACTION_VIEW, Uri.parse(url));
+                    startActivity(i);
+                } catch (Exception e) {
+                    e.printStackTrace();
+                }
+            });
+        }
+        @JavascriptInterface public void webSearch(String query, String cbId) {
+            new Thread(() -> {
+                JSONObject res = new JSONObject();
+                JSONArray items = new JSONArray();
+                try {
+                    String enc = URLEncoder.encode(query, "UTF-8");
+                    fetchWpSource("https://hadis.uk", "hadis.uk", enc, items);
+                    if (items.length() < 4) {
+                        fetchWpSource("https://hadis.info", "hadis.info", enc, items);
+                    }
+                    res.put("ok", true);
+                    res.put("items", items);
+                } catch (Exception e) {
+                    try {
+                        res.put("ok", false);
+                        res.put("err", String.valueOf(e.getMessage()));
+                        res.put("items", items);
+                    } catch (Exception ignored) {}
+                }
+                final String b64 = Base64.encodeToString(res.toString().getBytes(StandardCharsets.UTF_8), Base64.NO_WRAP);
+                final String safeId = cbId.replaceAll("[^a-zA-Z0-9_]", "");
+                runOnUiThread(() -> {
+                    if (w != null) w.evaluateJavascript("window.__webRes&&window.__webRes('" + safeId + "','" + b64 + "')", null);
+                });
+            }).start();
         }
         @JavascriptInterface public void share(String t) {
             runOnUiThread(() -> {
