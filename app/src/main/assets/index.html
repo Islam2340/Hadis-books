@@ -1,416 +1,707 @@
 <!DOCTYPE html><html lang="ru"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Хадисы и книги</title>
 <style>
-:root{--bg:#f6efe0;--c:#fffaf0;--t:#2b2118;--m:#7c6d5a;--a:#9a5b25;--b:#e3d6bd;--h:#ffe08a;--sb:#efe5d0}
-body.s{--bg:#ede0c8;--c:#f5ebd6;--t:#302317;--m:#75634f;--a:#8b4d1d;--b:#d7c4a3;--h:#f2cf78;--sb:#e5d5b7}
-body.d{--bg:#1d1a16;--c:#272320;--t:#e8dfd0;--m:#a09585;--a:#e0a060;--b:#3a342c;--h:#6b5200;--sb:#2f2a24}
-*{box-sizing:border-box}
-body{margin:0;background:var(--bg);color:var(--t);font:var(--fs,17px)/1.65 Literata,Georgia,serif;padding:14px;max-width:760px;margin:auto}
-.top{display:flex;align-items:center;gap:6px;margin-bottom:10px}
-h1{font-size:20px;margin:0;flex:1}
-.p{display:block;background:var(--c);border:1px solid var(--b);border-radius:14px;padding:14px;margin:10px 0;color:inherit;text-decoration:none}
-.p b{display:block;font-size:18px;margin-bottom:2px}small{color:var(--m)}
-input{width:100%;padding:10px 12px;font:inherit;font-size:16px;border:1px solid var(--b);border-radius:10px;background:var(--c);color:var(--t)}
-button{font:inherit;font-size:14px;border:1px solid var(--b);background:var(--c);color:var(--t);border-radius:10px;padding:7px 10px;cursor:pointer}
-.bar{display:flex;gap:6px;margin:8px 0;flex-wrap:wrap}
-.card{background:var(--c);border:1px solid var(--b);border-radius:12px;padding:13px 15px;margin:0 0 10px;white-space:pre-wrap}
-.h-nar{color:var(--m);font-size:.92em;font-style:italic;margin-bottom:4px;display:block}
-.h-src{display:inline-block;margin-top:6px;padding:2px 8px;border-radius:7px;background:var(--sb);color:var(--m);font-size:13px}
-mark{background:var(--h);color:inherit}.src{color:var(--m);font-size:13px;margin-top:7px}
-.act{display:flex;gap:6px;margin-top:8px;flex-wrap:wrap}.act button{padding:5px 10px;font-size:13px}
-.st{color:var(--m);font-size:14px;margin:6px 0 10px}
-.wbox{background:var(--sb);border:1px solid var(--b);border-radius:12px;padding:12px 14px;margin:12px 0}
+:root{--bg:#f6efe0;--c:#fffaf0;--t:#2b2118;--m:#7c6d5a;--a:#9a5b25;--h:#ffe08a;--b:#e3d6bd;--sb:#efe5d0;--ok:#2e7d32}
+body.s{--bg:#ede0c8;--c:#f5ebd6;--t:#302317;--m:#75634f;--a:#8b4d1d;--h:#f2cf78;--b:#d7c4a3;--sb:#e5d5b7;--ok:#2e7d32}
+body.d{--bg:#1d1a16;--c:#272320;--t:#e8dfd0;--m:#a09585;--a:#e0a060;--h:#6b5200;--b:#3a342c;--sb:#2f2a24;--ok:#66bb6a}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--t);font:var(--fs,17px)/1.65 Literata,Georgia,serif}
+header{position:sticky;top:0;background:var(--bg);padding:10px 12px;border-bottom:1px solid var(--b);z-index:5;transition:transform .22s ease}
+header.hide{transform:translateY(-105%)}
+.row{display:flex;gap:6px;align-items:center}h1{font-size:17px;margin:0 0 8px;flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}header .row:first-child{gap:4px}header button{padding:5px 7px;font-size:14px;flex:none}
+input,textarea{flex:1;width:100%;padding:10px 12px;font:inherit;font-size:16px;border:1px solid var(--b);border-radius:10px;background:var(--c);color:var(--t)}
+button,select{font:inherit;font-size:14px;border:1px solid var(--b);background:var(--c);color:var(--t);border-radius:10px;padding:7px 9px;cursor:pointer}
+main{padding:12px;max-width:760px;margin:auto}.card{scroll-margin-top:20px;background:var(--c);border:1px solid var(--b);border-radius:12px;padding:13px 15px;margin:0 0 10px;white-space:pre-wrap}
+.it{display:flex;justify-content:space-between;align-items:center;gap:10px;cursor:pointer}.it small{color:var(--m);white-space:nowrap}.src{color:var(--m);font-size:13px;margin-top:8px}
+.done-b{color:var(--ok);font-weight:700;margin-right:4px}
+.h-nar{color:var(--m);font-size:.92em;font-style:italic;margin-bottom:5px;display:block}
+.h-src{display:inline-block;margin-top:8px;padding:3px 8px;border-radius:7px;background:var(--sb);color:var(--m);font-size:13px;line-height:1.4}
+.cont{background:var(--sb);border:1px solid var(--a);border-radius:12px;padding:11px 14px;margin:0 0 12px;cursor:pointer;display:flex;justify-content:space-between;align-items:center}
+.cont b{color:var(--a);font-size:14px;display:block}.cont span{font-size:15px}
+.bkbar{display:flex;gap:6px;flex-wrap:wrap;align-items:center;margin:0 0 10px}
+.bkbar button{font-size:13px;padding:6px 9px}
+.bkbar button.ok-on{background:var(--ok);color:#fff;border-color:var(--ok)}
+.wbox{background:var(--sb);border:1px solid var(--b);border-radius:12px;padding:12px 14px;margin:10px 0}
 .wbox b{display:block;margin-bottom:6px;font-size:15px}
-.wcard{border-left:3px solid var(--a)}
-.wtitle{font-weight:700;margin-bottom:6px;color:var(--a)}
-#tt{position:fixed;left:12px;right:12px;bottom:16px;display:none;justify-content:center;background:var(--t);color:var(--bg);padding:10px 14px;border-radius:12px;z-index:20;font-size:14px}
+.wcard{border-left:3px solid var(--a)}.wtitle{font-weight:700;margin-bottom:6px;color:var(--a)}
+mark{background:var(--h);color:inherit}.act{display:flex;gap:5px;margin-top:9px;flex-wrap:wrap}.act button{padding:4px 8px;font-size:13px}
+.var{margin:8px 0 0;padding:8px 10px;border-left:3px solid var(--a);font-size:.92em}#fl{flex-wrap:nowrap}#fl select{flex:1;min-width:0}#fl button{flex:none;padding:7px 8px;font-size:13px}body.sel .act{display:none}.dl{margin-left:auto;color:#b03a2e;border-color:#b03a2e}
+body.sel .card[data-k]{padding-left:46px;position:relative}body.sel .card[data-k]::before{content:"☐";position:absolute;left:14px;top:10px;font-size:24px}body.sel .card.on::before{content:"☑";color:var(--a)}body.sel .card.on{outline:3px solid var(--a)}body.sel main{padding-bottom:120px}
+#sb{position:fixed;left:0;right:0;bottom:0;display:none;gap:6px;flex-wrap:wrap;align-items:center;padding:10px 12px calc(10px + env(safe-area-inset-bottom,0px));background:var(--bg);border-top:1px solid var(--b);z-index:8}#sc{flex:1;min-width:90px;font-size:14px}
+#smg{background:var(--a);color:#fff;border-color:var(--a)}
+#tt{position:fixed;left:12px;right:12px;bottom:16px;display:none;justify-content:space-between;align-items:center;background:var(--t);color:var(--bg);padding:10px 14px;border-radius:12px;z-index:20}#tt button{background:transparent;color:inherit;border-color:currentColor}
+.mod{position:fixed;inset:0;background:#0008;display:none;align-items:center;justify-content:center;z-index:15;padding:14px}
+.mod .box{background:var(--c);padding:18px;border-radius:16px;width:100%;max-width:440px;max-height:90vh;overflow:auto;border:1px solid var(--b)}
+.mod h3{margin:0 0 10px;font-size:18px}
+.tabs{display:flex;gap:6px;margin-bottom:12px}.tabs button{flex:1;font-size:14px}.tabs button.on{background:var(--a);color:#fff;border-color:var(--a)}
+.fld{margin-bottom:10px}.fld label{display:block;font-size:13px;color:var(--m);margin-bottom:4px}
+.drum-wrap{position:relative;height:210px;margin:10px 0;overflow:hidden;border-radius:12px;background:var(--sb);border:1px solid var(--b)}
+.drum-wrap::before,.drum-wrap::after{content:"";position:absolute;left:0;right:0;height:78px;pointer-events:none;z-index:2}
+.drum-wrap::before{top:0;background:linear-gradient(to bottom,var(--sb),transparent)}
+.drum-wrap::after{bottom:0;background:linear-gradient(to top,var(--sb),transparent)}
+.drum-hl{position:absolute;left:10px;right:10px;top:84px;height:42px;border-top:2px solid var(--a);border-bottom:2px solid var(--a);pointer-events:none;z-index:1}
+.drum{height:100%;overflow-y:auto;scroll-snap-type:y mandatory;padding:84px 0;-webkit-overflow-scrolling:touch;scrollbar-width:none}
+.drum::-webkit-scrollbar{display:none}
+.drum div{height:42px;line-height:42px;text-align:center;scroll-snap-align:center;font-size:18px;font-weight:600;color:var(--t)}
 </style></head><body>
-<div class="top"><h1>Хадисы и книги</h1><button id="upd" title="Проверить обновление">↻</button><button id="fz">Аа</button><button id="th">◐</button></div>
-<div id="upb" style="display:none;background:var(--sb);border:1px solid var(--a);border-radius:12px;padding:10px 12px;margin:0 0 10px;font-size:14px"></div>
-<input id="q" type="search" placeholder="Быстрый поиск по обеим частям…">
-<div class="bar"><button id="sm">≈ по описанию</button><button id="ws">🌐 В сети</button><button id="rb">🔀 Случайный</button><button id="cl" style="display:none">✕ Сбросить</button></div>
-<div id="wout"></div>
-<div id="out"></div>
-<div id="parts">
-<a class="p" href="part1.html"><b>Часть 1</b>Хадисы, предания, сборники<br><small>600 книг, 12 разделов, 24 560 записей</small></a>
-<a class="p" href="part2.html"><b>Часть 2</b>Большие книги и тафсиры<br><small>52 книги, 8 разделов, 37 283 записи</small></a>
-</div>
-<p style="text-align:center"><small id="ver"></small></p>
-<div id="tt"></div>
-<script>
-const P=["part1.html","part2.html"],DF=["data1.bin","data2.bin"],VF=["vectors1.bin","vectors2.bin"];
-const $=i=>document.getElementById(i),esc=s=>s.replace(/[&<>]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;"}[c]));
-const norm=s=>s.toLowerCase().replace(/ё/g,"е");
-const st=w=>w.length>5?w.slice(0,w.length-2):w.length>3?w.slice(0,w.length-1):w;
-const RE_SRC=/^[\(\[\s]*((этот\s+)?хадис\s+(прив[её]л|передал|согласован|достовер)|передал[иа]?\b|передано\s+(в|из)\b|прив[её]л[иа]?\b|(аль-|ан-|ат-)?(бухари|муслим|тирмизи|абу\s+дауд|насаи|ибн\s+маджа|ахмад|табарани|байхаки|хаким|дарими|альбани)\b|бихар|аль-кафи|нахдж|мизан|см\.\s|источник|сахих|достоверный|согласованный|муттафакун|сб\.\s*х\.)/i;
-const STOP=new Set("что как это где когда про там был была были его они для или чтобы кто мне такой такая такие которые который которая есть будет только если уже еще очень можно нужно помню вроде какой какая какие кажется говорилось говорил говорится того этого этой этом тому всех всем все свои своих при над под без чем ждет ему ней них ним тех тот эта эти себя себе нас вас нам вам быть бы же ли ни не да нет хадис хадисе".split(" "));
-const SYN=[["молитва","намаз","салят"],["пост","ураза","сиям","рамадан"],["милостыня","садака","закят"],["смерть","умер","кончина","могила"],["жена","супруга","женщина"],["муж","супруг"],["дети","ребенок","сын","дочь"],["родители","мать","отец","мама"],["ад","огонь","геенна","джаханнам"],["рай","джанна"],["богатство","деньги","имущество","достаток"],["бедность","нищета","бедняк"],["гнев","злость","ярость"],["ложь","обман","лжец"],["сосед","соседи"],["пророк","посланник"],["знание","наука","ученый"],["терпение","стойкость","сабр"],["прощение","покаяние","тауба"],["клевета","сплетня","злословие"],["паломничество","хадж"],["война","битва","сражение","джихад"]];
+<header id="hd">
+<div class="row"><h1 id="ti">Хадисы и книги</h1><button id="add" title="Добавить">＋</button><button id="fix" title="Обрывки и подозрительные">⚠</button><button id="rd" title="Случайный">🔀</button><button id="bk" title="Закладки">★</button><button id="upd" title="Обновление">↻</button><button id="fz" title="Шрифт">Аа</button><button id="th" title="Тема">◐</button></div>
+<div id="upb" style="display:none;background:var(--sb);border:1px solid var(--a);border-radius:10px;padding:8px 10px;margin:0 0 6px;font-size:13px"></div>
+<div class="row"><input id="q" type="search" placeholder="Поиск по всей библиотеке…"></div>
+<div class="row" style="margin-top:6px" id="fl"><select id="tm"></select><button id="sm">≈</button><button id="ws">🌐</button><button id="sl">☑</button></div>
+</header>
+<main id="m">Загрузка библиотеки…</main>
+<div id="sb"><span id="sc"></span><button id="smg" style="display:none">Объединить</button><button id="sa">Все</button><button id="sd">Удалить</button><button id="sx">Готово</button></div>
+<div id="tt"><span></span><button onclick="undo()">Отменить</button></div>
 
-let fs=+(localStorage.getItem("hadis_fs")||2),tmIdx=+(localStorage.getItem("hadis_th")||0);
+<div id="ov" class="mod"><div class="box" style="text-align:center"><p>Выйти из приложения?</p><button id="st">Остаться</button> <button id="ex">Выйти</button></div></div>
+
+<!-- Drum picker -->
+<div id="dm" class="mod"><div class="box">
+<h3 id="dmt">Переход по книге</h3>
+<div class="drum-wrap"><div class="drum-hl"></div><div class="drum" id="drum"></div></div>
+<div class="row" style="margin-bottom:10px"><input id="dmin" type="number" min="1" placeholder="Точный номер…"><button id="dmgo" style="background:var(--a);color:#fff;border-color:var(--a)">Перейти</button></div>
+<div class="row"><button id="dm0" style="flex:1">В начало</button><button id="dm1" style="flex:1">В конец</button><button id="dmx" style="flex:1">Отмена</button></div>
+</div></div>
+
+<!-- Edit hadith modal -->
+<div id="em" class="mod"><div class="box">
+<h3>Редактировать хадис</h3>
+<div class="fld"><textarea id="edTxt" rows="8"></textarea></div>
+<div class="row"><button onclick="saveEdit()" style="flex:1;background:var(--a);color:#fff;border-color:var(--a)">Сохранить</button><button onclick="closeMod('em')" style="flex:1">Отмена</button></div>
+</div></div>
+
+<!-- Book settings modal (Rename / Move / Delete) -->
+<div id="bm" class="mod"><div class="box">
+<h3>Настройка книги</h3>
+<div class="fld"><label>Название книги</label><input id="bkNameIn"></div>
+<div class="fld"><label>Раздел</label><select id="bkSecIn" style="width:100%"></select></div>
+<div class="row" style="margin-bottom:10px"><button onclick="saveBookMeta()" style="flex:1;background:var(--a);color:#fff;border-color:var(--a)">Сохранить</button><button onclick="closeMod('bm')" style="flex:1">Отмена</button></div>
+<button onclick="delCurBook()" class="dl" style="width:100%">Удалить книгу в корзину</button>
+</div></div>
+
+<!-- GitHub Sync / Purge modal -->
+<div id="gm" class="mod"><div class="box">
+<h3>Сохранить чистку в репозиторий</h3>
+<p style="font-size:14px;color:var(--m);margin:0 0 10px">Все удаления, склейки, правки текстов и переносы книг отправятся в GitHub. Сборщик применит их к базе навсегда и соберёт новый APK.</p>
+<div class="fld"><label>GitHub Token (сохранится на телефоне)</label><input id="ghtok" type="password" placeholder="ghp_... или github_pat_..."></div>
+<div class="row"><button id="ghgo" onclick="sendPurge()" style="flex:1;background:var(--a);color:#fff;border-color:var(--a)">Отправить в GitHub</button><button onclick="closeMod('gm')" style="flex:1">Отмена</button></div>
+</div></div>
+
+<!-- Add Hadith / Book modal -->
+<div id="am" class="mod"><div class="box">
+<h3>Добавить в библиотеку</h3>
+<div class="tabs"><button id="tabH" class="on" onclick="setAddTab(0)">＋ Хадис</button><button id="tabB" onclick="setAddTab(1)">＋ Книга</button></div>
+<div id="addH">
+<div class="fld"><label>Раздел</label><select id="ahSec" style="width:100%"></select></div>
+<div class="fld"><label>Книга</label><select id="ahBk" style="width:100%"></select></div>
+<div class="fld"><label>Передатчик (необязательно)</label><input id="ahNar" placeholder="Например: Передают со слов Абу Хурайры:"></div>
+<div class="fld"><label>Текст хадиса *</label><textarea id="ahTxt" rows="4" placeholder="Введите текст хадиса…"></textarea></div>
+<div class="fld"><label>Источник (необязательно)</label><input id="ahSrc" placeholder="Например: аль-Бухари 123"></div>
+<div class="row"><button onclick="saveHadith()" style="flex:1;background:var(--a);color:#fff;border-color:var(--a)">Сохранить</button><button onclick="closeMod('am')" style="flex:1">Отмена</button></div>
+</div>
+<div id="addB" style="display:none">
+<div class="fld"><label>Раздел</label><select id="abSec" style="width:100%"></select></div>
+<div class="fld"><label>Название книги *</label><input id="abName" placeholder="Например: 40 избранных хадисов"></div>
+<div class="fld"><label>Загрузить .txt файл (или вставьте текст ниже)</label><input id="abFile" type="file" accept=".txt,text/plain"></div>
+<div class="fld"><label>Текст книги (хадисы разделяются пустой строкой)</label><textarea id="abTxt" rows="5" placeholder="Вставьте текст или выберите .txt файл выше…"></textarea></div>
+<div class="row"><button onclick="saveBook()" style="flex:1;background:var(--a);color:#fff;border-color:var(--a)">Добавить книгу</button><button onclick="closeMod('am')" style="flex:1">Отмена</button></div>
+</div>
+</div></div>
+
+<script>
+const REPO="Islam2340/Hadis-books";
+const TH={"Молитва":"молитв|намаз|ракаат|азан|поклон","Пост":"\\bпост[аеуо]?\\b|поста|рамадан|разговен","Закят":"закят|милостын|садака","Хадж":"хадж|умр[аы]|кааб|паломни","Коран":"коран|\\bсур[аыу]\\b|аят","Вера":"\\bиман|\\bвер[аыуе]\\b|единобож|ширк|таухид|акыд","Нравственность":"нрав|добродет|скромн|терпени|честн|\\bлж|\\bлож","Семья":"жен[аыщ]|\\bмуж[аеу]?\\b|брак|родител|дет[иеям]|семь","Торговля":"торгов|продаж|купл|долг|ростовщ|\\bриба\\b","Знание":"знани|учен|наук[аи]|учить","Смерть и Судный день":"смерт|могил|судн|воскрес|\\bрай|\\bад[ауе]?\\b|ангел смерти","Пища":"пищ|еда|питье|мяс|вино|алкогол","Пророки":"пророк[а-я]* (иса|муса|ибрахим|нух|йусуф|давуд)|\\bадам\\b|иисус|моисей","Али и Ахль аль-Бейт":"\\bали\\b|фатим|хасан|хусейн|ахль|аль-бейт","Джихад":"джихад|битв|сраж|война","Дуа":"\\bдуа\\b|мольб|просьб[аы] к аллах","Власть и общество":"правител|власт|царь|судь[яи]|справедлив"};
+const $=id=>document.getElementById(id),m=$("m");
+let H=location.hash||"#home",D,V,ORIG,ORIG_H,LOW,fs=+(localStorage.getItem("hadis_fs")||2),tmIdx=+(localStorage.getItem("hadis_th")||0),page=0;
+let CUR_ITEMS=[],CUR_QS=null,CUR_HEAD="",SAVED_STACK=[],WEB_ITEMS=[];
+
+function loadJSON(k,def){try{const v=JSON.parse(localStorage.getItem(k)||"null");return v!==null?v:def}catch(e){return def}}
+function saveJSON(k,v){try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}}
+
+let bm=loadJSON("hadis_bm",[]);
+let UADD=loadJSON("hadis_uadd",{books:[],hadiths:[]});
+let DELS=new Set(loadJSON("hadis_del",[]));
+let DELB=new Set(loadJSON("hadis_delb",[]));
+let MRG=loadJSON("hadis_mrg",{});
+let EDITS=loadJSON("hadis_edits",{});
+let RENAMES=loadJSON("hadis_ren",{});
+let MOVES=loadJSON("hadis_mov",{});
+let DONE=new Set(loadJSON("hadis_done",[]));
+
 function applyPrefs(){document.body.classList.remove("s","d");if(tmIdx==1)document.body.classList.add("s");else if(tmIdx==2)document.body.classList.add("d");document.body.style.setProperty("--fs",[15,17,20][fs-1]+"px")}
 applyPrefs();
-$("th").onclick=()=>{tmIdx=(tmIdx+1)%3;try{localStorage.setItem("hadis_th",tmIdx)}catch(e){}applyPrefs()};
-$("fz").onclick=()=>{fs=fs%3+1;try{localStorage.setItem("hadis_fs",fs)}catch(e){}applyPrefs()};
-function toast(t){const x=$("tt");x.textContent=t;x.style.display="flex";clearTimeout(window.tmt);window.tmt=setTimeout(()=>x.style.display="none",3500)}
+const esc=s=>s.replace(/[&<>]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;"}[c]));
+const norm=s=>s.toLowerCase().replace(/ё/g,"е");
+const st=w=>w.length>5?w.slice(0,w.length-2):w.length>3?w.slice(0,w.length-1):w;
+function haptic(){if(window.Android&&Android.tick)Android.tick();else if(navigator.vibrate)navigator.vibrate(6)}
+function th(t){let a=5381,b=0;const n=Math.min(t.length,300);for(let i=0;i<n;i++){const c=t.charCodeAt(i);a=((a<<5)+a+c)|0;b=(Math.imul(b,31)+c)|0}return(a>>>0).toString(36)+(b>>>0).toString(36)+t.length}
 
-let SEM=null;
-const SEMP=(window.Android||/[?&]sem/.test(location.search))?import('./sem.js').then(x=>SEM=x).catch(()=>{}):Promise.resolve();
-let IDX=null,LOADP=null,VECS=[null,null],MODE=0,tt,curItems=[],curLimit=60,curRe=null,curCounts=[0,0],isRnd=false,WEB_ITEMS=[];
+let lastY=0;
+window.addEventListener("scroll",()=>{
+  const y=window.scrollY,hd=$("hd");
+  if(y>70&&y>lastY+8&&!SEL&&document.activeElement!==$("q"))hd.classList.add("hide");
+  else if(y<lastY-6||y<50)hd.classList.remove("hide");
+  lastY=y;
+},{passive:true});
 
-function thash(t){let a=5381,b=0;const n=Math.min(t.length,300);for(let i=0;i<n;i++){const c=t.charCodeAt(i);a=((a<<5)+a+c)|0;b=(Math.imul(b,31)+c)|0}return(a>>>0).toString(36)+(b>>>0).toString(36)+t.length}
-function getDels(p){try{return new Set(JSON.parse(localStorage.getItem("del"+(p+1))||"[]"))}catch(e){return new Set()}}
+function prepareData(){
+  // Apply user-added books & hadiths
+  (UADD.books||[]).forEach(ub=>{
+    const si=Math.min(Math.max(0,ub.s|0),D.length-1);
+    D[si].b.push({n:ub.n,r:ub.r.slice(),u:1});
+  });
+  (UADD.hadiths||[]).forEach(uh=>{
+    const si=Math.min(Math.max(0,uh.s|0),D.length-1);
+    let bi=D[si].b.findIndex(b=>b.n===uh.bn);
+    if(bi<0){bi=D[si].b.length;D[si].b.push({n:uh.bn||"Мои хадисы",r:[],u:1})}
+    D[si].b[bi].r.push(uh.t);
+  });
+  // Store original book names & apply local renames/moves
+  D.forEach(S=>S.b.forEach(B=>{B._orig=B.n;if(RENAMES[B._orig])B.n=RENAMES[B._orig]}));
+  for(const bOrig in MOVES){
+    const targetSec=MOVES[bOrig];
+    const tsi=D.findIndex(s=>s.n===targetSec);
+    if(tsi<0)continue;
+    for(let si=0;si<D.length;si++){
+      if(si===tsi)continue;
+      const bi=D[si].b.findIndex(b=>b._orig===bOrig||b.n===bOrig);
+      if(bi>=0){D[tsi].b.push(D[si].b.splice(bi,1)[0]);break}
+    }
+  }
+  ORIG=D.map(S=>S.b.map(B=>B.r.slice()));
+  ORIG_H=ORIG.map(S=>S.map(B=>B.map(t=>th(t))));
+  LOW=D.map(S=>S.b.map(B=>B.r.map(t=>norm(t))));
+}
 
-async function loadPartData(p){
-  const resp=await fetch(DF[p]);
+function applyOverrides(){
+  MHID.clear();
+  const dropped=new Set();
+  for(const kh in MRG)(MRG[kh].d||[]).forEach(dh=>dropped.add(dh));
+  for(let si=0;si<D.length;si++){
+    const sb=D[si].b;
+    for(let bj=0;bj<sb.length;bj++){
+      const br=sb[bj].r,or=ORIG[si][bj],oh=ORIG_H[si][bj],lw=LOW[si][bj];
+      for(let i=0;i<br.length;i++){
+        const h=oh[i];
+        let txt=MRG[h]?MRG[h].t:or[i];
+        if(EDITS[h])txt=EDITS[h];
+        if(br[i]!==txt){br[i]=txt;lw[i]=norm(txt)}
+        if(dropped.has(h))MHID.add(si+"."+bj+"."+i);
+      }
+    }
+  }
+}
+
+async function init(){
+  const resp=await fetch("data.bin");
   const r=await new Response(resp.body.pipeThrough(new DecompressionStream("gzip"))).json();
-  const dels=getDels(p),arr=[];
-  let delb=new Set(),mrg={};
-  try{delb=new Set(JSON.parse(localStorage.getItem("delb"+(p+1))||"[]"))}catch(e){}
-  try{const x=JSON.parse(localStorage.getItem("mrg"+(p+1))||"null");if(x&&typeof x==="object")mrg=x}catch(e){}
-  const dropped=new Set();for(const kh in mrg)(mrg[kh].d||[]).forEach(dh=>dropped.add(dh));
-  r.s.forEach((S,si)=>S.b.forEach((B,bj)=>B.r.forEach((raw,i)=>{
-    const h=thash(raw),t=mrg[h]?mrg[h].t:raw;
-    const hid=delb.has(B.n)||dropped.has(h)||(dels.size&&(dels.has(h)||dels.has(thash(t))));
-    arr.push({p,k:si+"."+bj+"."+i,s:S.n,b:B.n,t,l:norm(t),hid});
-  })));
-  try{
-    const u=JSON.parse(localStorage.getItem("uadd"+(p+1))||"null");
-    if(u&&u.hadiths)u.hadiths.forEach((uh,ui)=>{
-      const si=Math.min(Math.max(0,uh.s|0),r.s.length-1);
-      arr.push({p,k:si+".0.0",s:r.s[si].n,b:uh.bn||"Мои хадисы",t:uh.t,l:norm(uh.t),hid:false,u:1});
-    });
-  }catch(e){}
-  return arr;
-}
-function ensureData(){
-  if(IDX)return Promise.resolve(IDX);
-  if(!LOADP)LOADP=Promise.all([loadPartData(0),loadPartData(1)]).then(res=>IDX=res);
-  return LOADP;
-}
-async function loadVec(p){
-  if(VECS[p])return VECS[p];
-  const b=await(await fetch(VF[p])).arrayBuffer(),dv=new DataView(b),N=dv.getUint32(0,true),Dm=dv.getUint32(4,true);
-  return VECS[p]={N,Dm,sc:new Float32Array(b,8,N),q:new Int8Array(b,8+4*N,N*Dm)};
+  D=r.s;V=r.v||{};
+  prepareData();
+  applyOverrides();
+  $("tm").innerHTML='<option value="">Все темы</option>'+Object.keys(TH).map(k=>`<option>${k}</option>`).join("");
+  scanDel();route();
 }
 
-function fmtSnip(t,re){
-  const s=t.length>650?t.slice(0,650)+"…":t;
-  const hi=x=>re?esc(x).replace(re,"<mark>$&</mark>"):esc(x);
-  const lines=s.split("\n");
-  if(lines.length===1)return hi(s);
+const STOP=new Set("что как это где когда про там был была были его они для или чтобы кто мне такой такая такие которые который которая есть будет только если уже еще очень можно нужно помню вроде какой какая какие кажется говорилось говорил говорится того этого этой этом тому всех всем все свои своих при над под без чем ждет ему ней них ним тех тот эта эти себя себе нас вас нам вам быть бы же ли ни не да нет хадис хадисе".split(" "));
+const SYN=[["молитва","намаз","салят"],["пост","ураза","сиям","рамадан"],["милостыня","садака","закят"],["смерть","умер","кончина","могила"],["жена","супруга","женщина"],["муж","супруг"],["дети","ребенок","сын","дочь"],["родители","мать","отец","мама"],["ад","огонь","геенна","джаханнам"],["рай","джанна"],["богатство","деньги","имущество","достаток"],["бедность","нищета","бедняк"],["гнев","злость","ярость"],["ложь","обман","лжец"],["сосед","соседи"],["пророк","посланник"],["знание","наука","ученый"],["терпение","стойкость","сабр"],["прощение","покаяние","тауба"],["клевета","сплетня","злословие"],["паломничество","хадж"],["война","битва","сражение","джихад"]];
+const RE_SRC_LINE=/^[\(\[\s]*((этот\s+)?хадис\s+(прив[её]л|передал|согласован|достовер)|передал[иа]?\b|передано\s+(в|из)\b|прив[её]л[иа]?\b|(аль-|ан-|ат-)?(бухари|муслим|тирмизи|абу\s+дауд|насаи|ибн\s+маджа|ахмад|табарани|байхаки|хаким|дарими|альбани)\b|бихар|аль-кафи|нахдж|мизан|см\.\s|источник|сахих|достоверный|согласованный|муттафакун|сб\.\s*х\.)/i;
+
+function fmtBody(t,q){
+  const lines=t.split("\n");
+  const hi=s=>{let h=esc(s);if(q&&q.length){const pat=[...new Set(q)].filter(w=>w&&w.length>=3).map(w=>w.replace(/[.*+?^${}()|[\]\\]/g,"\\$&").replace(/е/g,"[её]")).join("|");if(pat)h=h.replace(new RegExp("("+pat+")[а-яёa-z]*","gi"),"<mark>$&</mark>")}return h};
+  if(lines.length===1)return hi(t);
   let nar="",src="",mid=lines.slice();
-  if(mid.length>1&&mid[0].length<260&&mid[0].trim().endsWith(":"))nar=`<span class="h-nar">${hi(mid.shift())}</span>`;
-  if(mid.length>1&&mid[mid.length-1].length<230&&RE_SRC.test(mid[mid.length-1]))src=`<div class="h-src">${hi(mid.pop())}</div>`;
+  if(mid.length>1&&mid[0].length<260&&mid[0].trim().endsWith(":")){nar=`<span class="h-nar">${hi(mid.shift())}</span>`}
+  if(mid.length>1&&mid[mid.length-1].length<230&&RE_SRC_LINE.test(mid[mid.length-1])){src=`<div class="h-src">${hi(mid.pop())}</div>`}
   return nar+hi(mid.join("\n"))+src;
 }
 
-function parseQueryTerms(q){
-  const words=[];
-  q.split(/\s+/).forEach(w=>{w=norm(w).replace(/[^а-яa-z\-]/g,"");if(w.length>=3&&!STOP.has(w))words.push(w)});
-  const terms=[];
-  words.forEach((w,wi)=>{
-    const s=st(w);
-    if(s.length<3&&!SYN.some(g=>g.some(x=>st(x)===s)))return;
-    terms.push([s,1,wi,1]);
-    SYN.forEach(g=>{if(g.some(x=>st(x)===s))g.forEach(x=>{const t=st(x);if(t!==s)terms.push([t,.65,wi,0])})});
-  });
-  const bigrams=[];
-  for(let i=0;i<words.length-1;i++)bigrams.push([st(words[i]),st(words[i+1])]);
-  return{words,terms,bigrams};
+function isSuspicious(t){
+  const s=t.trim();
+  if(s.length<65)return true;
+  if(/^[а-яё—–\-]/.test(s))return true;
+  if(/[^.!?»"”)\d]$/.test(s))return true;
+  return false;
+}
+function findSuspicious(sc=-1,bkf=-1){
+  const res=[];
+  for(let si=0;si<D.length;si++){
+    if(sc>=0&&si!=sc)continue;
+    for(let bj=0;bj<D[si].b.length;bj++){
+      if(bkf>=0&&bj!=bkf)continue;
+      if(DELB.has(D[si].b[bj]._orig))continue;
+      const br=D[si].b[bj].r;
+      for(let i=0;i<br.length;i++){
+        const k=si+"."+bj+"."+i;
+        if(HID.has(k))continue;
+        if(isSuspicious(br[i]))res.push(k);
+      }
+    }
+  }
+  return res;
 }
 
+function parseQueryTerms(q){
+  const words=[];q.split(/\s+/).forEach(w=>{w=norm(w).replace(/[^а-яa-z\-]/g,"");if(w.length>=3&&!STOP.has(w))words.push(w)});
+  const terms=[];
+  words.forEach((w,wi)=>{const s=st(w);if(s.length<3&&!SYN.some(g=>g.some(x=>st(x)===s)))return;terms.push([s,1,wi,1]);SYN.forEach(g=>{if(g.some(x=>st(x)===s))g.forEach(x=>{const t=st(x);if(t!==s)terms.push([t,.65,wi,0])})})});
+  const bigrams=[];for(let i=0;i<words.length-1;i++)bigrams.push([st(words[i]),st(words[i+1])]);
+  return{words,terms,bigrams};
+}
 function lexMatch(lowText,parsed){
   if(!parsed.words.length)return{cov:0,exactCov:0,phrase:0,hits:0};
   const exactW=new Set(),anyW=new Set();
-  for(let i=0;i<parsed.terms.length;i++){
-    const T=parsed.terms[i];
-    if(lowText.indexOf(T[0])>=0){
-      anyW.add(T[2]);
-      if(T[3])exactW.add(T[2]);
-    }
-  }
-  const exactCnt=exactW.size,synCnt=anyW.size-exactCnt;
-  let ph=0;
-  for(let i=0;i<parsed.bigrams.length;i++){
-    const a=lowText.indexOf(parsed.bigrams[i][0]);
-    if(a>=0){
-      const b=lowText.indexOf(parsed.bigrams[i][1],a);
-      if(b>=0&&b-a<35)ph++;
-    }
-  }
+  for(let i=0;i<parsed.terms.length;i++){const T=parsed.terms[i];if(lowText.indexOf(T[0])>=0){anyW.add(T[2]);if(T[3])exactW.add(T[2])}}
+  const exactCnt=exactW.size,synCnt=anyW.size-exactCnt;let ph=0;
+  for(let i=0;i<parsed.bigrams.length;i++){const a=lowText.indexOf(parsed.bigrams[i][0]);if(a>=0){const b=lowText.indexOf(parsed.bigrams[i][1],a);if(b>=0&&b-a<35)ph++}}
   const n=parsed.words.length;
-  return{
-    cov:(exactCnt+0.65*synCnt)/n,
-    exactCov:exactCnt/n,
-    phrase:parsed.bigrams.length?ph/parsed.bigrams.length:0,
-    hits:anyW.size
-  };
+  return{cov:(exactCnt+0.65*synCnt)/n,exactCov:exactCnt/n,phrase:parsed.bigrams.length?ph/parsed.bigrams.length:0,hits:anyW.size};
 }
-
-function rankFallback(q,parts){
-  const parsed=parseQueryTerms(q);
-  if(!parsed.words.length)return{items:[],counts:[0,0]};
-  const df=parsed.terms.map(()=>0),cand=[],counts=[0,0];let N=0;
-  parts.forEach((arr,p)=>arr.forEach(x=>{
-    if(x.hid)return;N++;let hs=null;
-    parsed.terms.forEach((T,ti)=>{const pos=x.l.indexOf(T[0]);if(pos<0)return;let c=1;for(let j=x.l.indexOf(T[0],pos+1);j>=0&&c<3;j=x.l.indexOf(T[0],j+1))c++;(hs=hs||[]).push([ti,c]);df[ti]++});
-    if(hs){cand.push([x,hs]);counts[p]++}
-  }));
-  const sco=cand.map(([x,hs])=>{
+function find(q,tm,sc,mode,bkf=-1){
+  const re=tm?new RegExp(TH[tm],"i"):null,ws=q.split(/\s+/).filter(Boolean);
+  if(mode)return rank(q,re,sc,bkf);
+  const qs=ws.map(w=>st(norm(w))),res=[];
+  for(let si=0;si<LOW.length;si++){
+    if(sc>=0&&si!=sc)continue;
+    for(let bj=0;bj<LOW[si].length;bj++){
+      if(bkf>=0&&bj!=bkf||DELB.has(D[si].b[bj]._orig))continue;
+      const br=LOW[si][bj];
+      for(let i=0;i<br.length;i++){
+        const k=si+"."+bj+"."+i;if(HID.size&&HID.has(k))continue;
+        const l=br[i];let ok=true;for(let j=0;j<qs.length;j++){if(l.indexOf(qs[j])<0){ok=false;break}}
+        if(ok&&(!re||re.test(l)))res.push(k);
+      }
+    }
+  }
+  return{k:res,qs:qs,sc:null};
+}
+function rank(q,re,sc,bkf=-1){
+  const parsed=parseQueryTerms(q);if(!parsed.words.length)return{k:[],sc:[],qs:[]};
+  const df=parsed.terms.map(()=>0),cand=[];let N=0;
+  for(let si=0;si<LOW.length;si++){
+    if(sc>=0&&si!=sc)continue;
+    for(let bj=0;bj<LOW[si].length;bj++){
+      if(bkf>=0&&bj!=bkf||DELB.has(D[si].b[bj]._orig))continue;
+      const br=LOW[si][bj];
+      for(let i=0;i<br.length;i++){
+        const k=si+"."+bj+"."+i;if(HID.size&&HID.has(k))continue;
+        N++;const l=br[i];if(re&&!re.test(l))continue;
+        let hs=null;parsed.terms.forEach((T,ti)=>{const p=l.indexOf(T[0]);if(p<0)return;let c=1;for(let x=l.indexOf(T[0],p+1);x>=0&&c<3;x=l.indexOf(T[0],x+1))c++;(hs=hs||[]).push([ti,c]);df[ti]++});
+        if(hs)cand.push([k,hs,l]);
+      }
+    }
+  }
+  const sco=cand.map(([k,hs,l])=>{
     let v=0;const W=new Set(),EX=new Set();
     hs.forEach(([ti,c])=>{const T=parsed.terms[ti];v+=T[1]*Math.log(1+N/df[ti])*(1+.25*(c-1));W.add(T[2]);if(T[3])EX.add(T[2])});
-    const lm=lexMatch(x.l,parsed);
-    const score=(W.size*10)+(EX.size*4)+(lm.phrase*6)+v/Math.pow(1+x.l.length/1500,.25);
-    return[x,score];
-  }).sort((a,b)=>b[1]-a[1]).slice(0,220);
-  return{items:sco.map(a=>a[0]),counts};
+    const lm=lexMatch(l,parsed);
+    return[k,(W.size*10)+(EX.size*4)+(lm.phrase*6)+v/Math.pow(1+l.length/1500,.25)];
+  }).sort((a,b)=>b[1]-a[1]).slice(0,180);
+  return{k:sco.map(x=>x[0]),sc:sco.map(x=>x[1]),qs:parsed.terms.map(t=>t[0])};
 }
 
-function openExt(url){if(window.Android&&Android.openUrl)Android.openUrl(url);else window.open(url,"_blank")}
-function webBannerHtml(q){
-  const enc=encodeURIComponent(q),encY=encodeURIComponent("хадис "+q);
-  return `<div class="wbox"><b>Не нашли нужное в своих книгах?</b><div class="bar" style="margin:4px 0 0"><button onclick="searchWeb()" style="background:var(--a);color:#fff;border-color:var(--a)">🌐 Найти в сети (внутри)</button><button onclick="openExt('https://yandex.ru/search/?text=${encY}')">Яндекс</button><button onclick="openExt('https://hadis.uk/?s=${enc}')">hadis.uk</button></div></div>`;
+let MODE=0,OPEN=false,TRASH=false,SEL=false,LAST_ACT=null;
+const SELSET=new Set(),HID=new Set(),MHID=new Set(),HB={};
+function saveDel(){saveJSON("hadis_del",[...DELS]);saveJSON("hadis_delb",[...DELB])}
+function scanDel(){
+  HID.clear();for(const k in HB)delete HB[k];
+  for(let a=0;a<D.length;a++){
+    for(let b=0;b<D[a].b.length;b++){
+      const br=D[a].b[b].r,oh=ORIG_H[a][b];
+      for(let i=0;i<br.length;i++){
+        const k=a+"."+b+"."+i;
+        if(MHID.has(k)||(DELS.size&&(DELS.has(oh[i])||DELS.has(th(br[i]))))){
+          HID.add(k);HB[a+"."+b]=(HB[a+"."+b]||0)+1;
+        }
+      }
+    }
+  }
+}
+function trashRecs(){const out=[];HID.forEach(k=>{if(!MHID.has(k))out.push(k)});return out}
+function pendingSyncCnt(){return trashRecs().length+DELB.size+Object.keys(MRG).length+Object.keys(EDITS).length+Object.keys(RENAMES).length+Object.keys(MOVES).length}
+function bc(a,j){if(DELB.has(D[a].b[j]._orig))return 0;return D[a].b[j].r.length-(HB[a+"."+j]||0)}
+function dropCards(){m.querySelectorAll(".card[data-k]").forEach(c=>{if(HID.has(c.dataset.k))c.remove()})}
+function toast(t,undoBtn){const x=$("tt");x.firstChild.textContent=t;x.lastChild.style.display=undoBtn?"":"none";x.style.display="flex";clearTimeout(window.tmt);window.tmt=setTimeout(()=>x.style.display="none",6000)}
+function delKeys(ks){const batch=[];ks.forEach(k=>{if(HID.has(k))return;const[a,b,c]=k.split(".").map(Number),h=ORIG_H[a][b][c];if(!DELS.has(h)){DELS.add(h);batch.push(h)}});saveDel();scanDel();LAST_ACT={type:"del",batch};dropCards();toast("Удалено: "+ks.length,true)}
+function mergeKeys(ks){
+  if(ks.length<2)return;
+  ks.sort((a,b)=>{const A=a.split(".").map(Number),B=b.split(".").map(Number);return A[0]-B[0]||A[1]-B[1]||A[2]-B[2]});
+  const keepKey=ks[0],dropKs=ks.slice(1),[ka,kb,kc]=keepKey.split(".").map(Number),keepH=ORIG_H[ka][kb][kc];
+  const mergedTxt=ks.map(k=>get(k)).join("\n"),snap=JSON.stringify(MRG);
+  const drops=new Set(MRG[keepH]?MRG[keepH].d:[]);
+  dropKs.forEach(dk=>{
+    const[da,db,dc]=dk.split(".").map(Number),dh=ORIG_H[da][db][dc];
+    if(dh!==keepH){drops.add(dh);if(MRG[dh]){(MRG[dh].d||[]).forEach(x=>drops.add(x));delete MRG[dh]}}
+  });
+  MRG[keepH]={t:mergedTxt,d:[...drops]};
+  saveJSON("hadis_mrg",MRG);applyOverrides();scanDel();
+  LAST_ACT={type:"merge",snap,y:window.scrollY};
+  const keepCard=m.querySelector(`.card[data-k="${keepKey}"]`);
+  if(keepCard){if(keepCard.firstElementChild)keepCard.firstElementChild.innerHTML=fmtBody(mergedTxt,CUR_QS);keepCard.classList.remove("on")}
+  dropCards();haptic();toast("Объединено в 1 хадис ("+ks.length+")",true);
+}
+function undo(){
+  if(!LAST_ACT)return;
+  if(LAST_ACT.type==="del"){LAST_ACT.batch.forEach(h=>DELS.delete(h));saveDel();scanDel()}
+  else if(LAST_ACT.type==="merge"){MRG=JSON.parse(LAST_ACT.snap||"{}");saveJSON("hadis_mrg",MRG);applyOverrides();scanDel()}
+  const y=LAST_ACT.y!==undefined?LAST_ACT.y:window.scrollY;
+  LAST_ACT=null;$("tt").style.display="none";route();
+  requestAnimationFrame(()=>requestAnimationFrame(()=>window.scrollTo(0,y)));
+}
+function restore(k){const[a,b,c]=k.split(".").map(Number);DELS.delete(ORIG_H[a][b][c]);DELS.delete(th(get(k)));saveDel();scanDel();const el=m.querySelector(`.card[data-k="${k}"]`);if(el)el.remove()}
+function restoreBook(n){DELB.delete(n);saveDel();route()}
+function updBar(){$("sb").style.display=SEL?"flex":"none";$("sc").textContent="Выбрано: "+SELSET.size;$("smg").style.display=SELSET.size>=2?"":"none"}
+
+// Edit card
+let EDIT_K=null;
+function openEdit(k){EDIT_K=k;$("edTxt").value=get(k);$("em").style.display="flex"}
+function saveEdit(){
+  if(!EDIT_K)return;
+  const txt=$("edTxt").value.trim();if(!txt){toast("Текст не может быть пустым",false);return}
+  const[a,b,c]=EDIT_K.split(".").map(Number),h=ORIG_H[a][b][c];
+  EDITS[h]=txt;saveJSON("hadis_edits",EDITS);applyOverrides();
+  const cardEl=m.querySelector(`.card[data-k="${EDIT_K}"]`);
+  if(cardEl&&cardEl.firstElementChild)cardEl.firstElementChild.innerHTML=fmtBody(txt,CUR_QS);
+  closeMod("em");toast("Сохранено",false);
 }
 
-function renderResults(){
-  const q=$("q").value.trim();
-  const sl=curItems.slice(0,curLimit);
-  const head=`<div class="st">Найдено: часть 1 — ${curCounts[0]}, часть 2 — ${curCounts[1]}${MODE?" (по описанию и совпадениям)":""}</div>`;
-  const cards=sl.map(x=>`<div class="card"><div style="cursor:pointer" onclick="openR(${x.p},'${x.k}')">${fmtSnip(x.t,curRe)}</div><div class="src">Часть ${x.p+1} · ${esc(x.s)} · ${esc(x.b)}</div><div class="act"><button onclick="openR(${x.p},'${x.k}')">Открыть в книге</button></div></div>`).join("");
-  const more=curItems.length>sl.length?`<button id="mo" style="width:100%;margin-bottom:12px">Показать ещё (${curItems.length-sl.length})</button>`:"";
-  $("out").innerHTML=head+cards+more+webBannerHtml(q);
-  const mo=$("mo");if(mo)mo.onclick=()=>{curLimit+=60;renderResults()};
+// Book meta (rename / move / delete / verified)
+let BM_CTX=null;
+function openBookMod(si,bj){
+  BM_CTX={si,bj};const bk=D[si].b[bj];
+  $("bkNameIn").value=bk.n;
+  $("bkSecIn").innerHTML=D.map((s,i)=>`<option value="${i}" ${i===si?"selected":""}>${esc(s.n)}</option>`).join("");
+  $("bm").style.display="flex";
+}
+function saveBookMeta(){
+  if(!BM_CTX)return;
+  const{si,bj}=BM_CTX,bk=D[si].b[bj],newName=$("bkNameIn").value.trim(),newSi=+$("bkSecIn").value;
+  if(!newName){toast("Введите название",false);return}
+  if(newName!==bk.n){bk.n=newName;RENAMES[bk._orig]=newName;saveJSON("hadis_ren",RENAMES)}
+  if(newSi!==si){
+    MOVES[bk._orig]=D[newSi].n;saveJSON("hadis_mov",MOVES);
+    D[newSi].b.push(D[si].b.splice(bj,1)[0]);
+    ORIG[newSi].push(ORIG[si].splice(bj,1)[0]);
+    ORIG_H[newSi].push(ORIG_H[si].splice(bj,1)[0]);
+    LOW[newSi].push(LOW[si].splice(bj,1)[0]);
+    scanDel();closeMod("bm");toast("Книга перенесена",false);
+    nav(`#book-${newSi}-${D[newSi].b.length-1}`);return;
+  }
+  closeMod("bm");toast("Книга обновлена",false);route();
+}
+function delCurBook(){
+  if(!BM_CTX)return;
+  const{si,bj}=BM_CTX,bk=D[si].b[bj];
+  if(!confirm(`Скрыть книгу «${bk.n}» в корзину?`))return;
+  DELB.add(bk._orig);saveDel();closeMod("bm");toast("Книга в корзине",false);nav("#sec-"+si);
+}
+function toggleDone(si,bj){
+  const orig=D[si].b[bj]._orig;
+  if(DONE.has(orig))DONE.delete(orig);else DONE.add(orig);
+  saveJSON("hadis_done",[...DONE]);haptic();route();
 }
 
+// GitHub Sync / Purge
+let purgeSeq=0;
+function openPurgeMod(){$("ghtok").value=localStorage.getItem("gh_token")||"";$("gm").style.display="flex"}
+function buildPurgePayload(){return JSON.stringify({hashes:[...DELS],books:[...DELB],merges:MRG,edits:EDITS,renames:RENAMES,moves:MOVES})}
+function copyPurge(){const j=buildPurgePayload();window.Android?Android.copy(j):navigator.clipboard&&navigator.clipboard.writeText(j);toast("Список изменений скопирован",false)}
+window.__purgeRes=(id,b64)=>{
+  if(id!=="p"+purgeSeq)return;
+  const btn=$("ghgo");if(btn){btn.disabled=false;btn.textContent="Отправить в GitHub"}
+  try{
+    const r=JSON.parse(decodeB64Utf8(b64));
+    if(r.ok){closeMod("gm");toast("Отправлено! GitHub очистит базу и соберёт новый APK",false)}
+    else toast("Ошибка GitHub: "+(r.err||"не удалось"),false);
+  }catch(e){toast("Ошибка: "+e,false)}
+};
+function sendPurge(){
+  const tok=$("ghtok").value.trim();if(!tok){toast("Вставьте GitHub Token",false);return}
+  try{localStorage.setItem("gh_token",tok)}catch(e){}
+  const btn=$("ghgo");if(btn){btn.disabled=true;btn.textContent="Отправляю…"}
+  const myId="p"+(++purgeSeq);
+  if(window.Android&&Android.pushPurge)Android.pushPurge(REPO,tok,buildPurgePayload(),myId);
+  else{toast("Доступно только в Android-приложении",false);if(btn){btn.disabled=false;btn.textContent="Отправить в GitHub"}}
+}
+
+// Semantic search
+let SEM=null,VEC=null,FL=null;
+if(window.Android||/[?&]sem/.test(location.search))import("./sem.js").then(x=>SEM=x).catch(()=>{});
+async function vecs(){if(VEC)return VEC;const b=await(await fetch("vectors.bin")).arrayBuffer(),dv=new DataView(b),N=dv.getUint32(0,true),Dm=dv.getUint32(4,true);VEC={N,Dm,sc:new Float32Array(b,8,N),q:new Int8Array(b,8+4*N,N*Dm)};return VEC}
+async function semScore(q,qv,tm,sc,bkf=-1){
+  const v=await vecs();
+  if(!FL){FL=[];D.forEach((S,si)=>S.b.forEach((B,bj)=>{if(B.u)return;B.r.forEach((t,i)=>FL.push([si,bj,i]))}))}
+  const lim=Math.min(FL.length,v.N),re=tm?new RegExp(TH[tm],"i"):null,Dm=v.Dm,parsed=parseQueryTerms(q),out=[];
+  for(let n=0;n<lim;n++){
+    const[si,bj,i]=FL[n];
+    if(sc>=0&&si!=sc||bkf>=0&&bj!=bkf||DELB.has(D[si].b[bj]._orig))continue;
+    const k=si+"."+bj+"."+i;if(HID.has(k))continue;
+    const l=LOW[si][bj][i];if(re&&!re.test(l))continue;
+    let d=0;const o=n*Dm;for(let j=0;j<Dm;j++)d+=qv[j]*v.q[o+j];
+    const lm=lexMatch(l,parsed);
+    out.push([k,d*v.sc[n]+0.42*lm.cov+0.18*lm.exactCov+0.12*lm.phrase]);
+  }
+  out.sort((a,b)=>b[1]-a[1]);
+  const top=out.slice(0,180);
+  return{k:top.map(x=>x[0]),sc:top.map(x=>x[1]),qs:parsed.terms.map(t=>t[0])};
+}
+async function sem(q,tm,sc,bkf){return semScore(q,await SEM.embed(q),tm,sc,bkf)}
+
+// Online search
 let webSeq=0;
+function openExt(url){if(window.Android&&Android.openUrl)Android.openUrl(url);else window.open(url,"_blank")}
 function decodeB64Utf8(b64){const bin=atob(b64),bytes=new Uint8Array(bin.length);for(let i=0;i<bin.length;i++)bytes[i]=bin.charCodeAt(i);return new TextDecoder("utf-8").decode(bytes)}
 window.__webRes=(id,b64)=>{
   if(id!=="w"+webSeq)return;
-  try{
-    const data=JSON.parse(decodeB64Utf8(b64));
-    renderWebResults(data.items||[],data.err);
-  }catch(e){renderWebResults([],String(e))}
+  try{const data=JSON.parse(decodeB64Utf8(b64));renderWebResults(data.items||[],data.err)}catch(e){renderWebResults([],String(e))}
 };
-
 function renderWebResults(items,err){
-  WEB_ITEMS=items;
+  WEB_ITEMS=items;const wo=$("wout");if(!wo)return;
   const q=$("q").value.trim(),encY=encodeURIComponent("хадис "+q);
   if(!items.length){
-    $("wout").innerHTML=`<div class="wbox"><b>В онлайн-базах по этому запросу ничего не нашлось${err?" ("+esc(err)+")":""}.</b><button onclick="openExt('https://yandex.ru/search/?text=${encY}')" style="margin-top:6px">🌐 Открыть поиск в Яндексе</button></div>`;
+    wo.innerHTML=`<div class="wbox"><b>В онлайн-базах ничего не нашлось${err?" ("+esc(err)+")":""}.</b><button onclick="openExt('https://yandex.ru/search/?text=${encY}')" style="margin-top:6px">🌐 Открыть поиск в Яндексе</button></div>`;
     return;
   }
-  $("wout").innerHTML=`<div class="st">🌐 Найдено в сети: ${items.length}</div>`+items.map((x,i)=>`<div class="card wcard">${x.title?`<div class="wtitle">${esc(x.title)}</div>`:""}<div>${fmtSnip(x.text,curRe)}</div><div class="src">🌐 ${esc(x.site||"Интернет")}</div><div class="act"><button id="wsav${i}" onclick="saveWebHadith(${i})" style="background:var(--a);color:#fff;border-color:var(--a)">＋ Добавить к себе</button><button onclick="cpWeb(${i})">Копировать</button>${x.link?`<button onclick="openExt('${esc(x.link)}')">Открыть сайт</button>`:""}</div></div>`).join("");
+  wo.innerHTML=`<p style="color:var(--m);font-size:14px">🌐 Найдено в сети: ${items.length}</p>`+items.map((x,i)=>`<div class="card wcard">${x.title?`<div class="wtitle">${esc(x.title)}</div>`:""}<div>${fmtBody(x.text,CUR_QS)}</div><div class="src">🌐 ${esc(x.site||"Интернет")}</div><div class="act"><button id="wsav${i}" onclick="saveWebHadith(${i})" style="background:var(--a);color:#fff;border-color:var(--a)">＋ Добавить к себе</button><button onclick="cpWeb(${i})">Копировать</button>${x.link?`<button onclick="openExt('${esc(x.link)}')">Сайт</button>`:""}</div></div>`).join("");
 }
-
 function saveWebHadith(i){
   const x=WEB_ITEMS[i];if(!x)return;
   const full=(x.title?x.title+"\n":"")+x.text+(x.site?"\nИсточник: "+x.site:"");
-  try{
-    const u=JSON.parse(localStorage.getItem("uadd1")||'{"books":[],"hadiths":[]}');
-    u.hadiths=u.hadiths||[];
-    u.hadiths.push({s:11,bn:"Найдено в сети",t:full});
-    localStorage.setItem("uadd1",JSON.stringify(u));
-    if(IDX&&IDX[0])IDX[0].push({p:0,k:"11.0.0",s:"Общие сборники и наставления",b:"Найдено в сети",t:full,l:norm(full),hid:false,u:1});
-    const btn=$("wsav"+i);if(btn){btn.textContent="✓ Сохранено";btn.disabled=true;btn.style.opacity=".7"}
-    toast("Сохранено в Часть 1 → «Найдено в сети»");
-  }catch(e){toast("Ошибка сохранения: "+e)}
+  const si=D.length-1,bn="Найдено в сети";
+  let bi=D[si].b.findIndex(b=>b.n===bn);
+  if(bi<0){bi=D[si].b.length;D[si].b.push({n:bn,_orig:bn,r:[],u:1});ORIG[si].push([]);ORIG_H[si].push([]);LOW[si].push([])}
+  D[si].b[bi].r.push(full);ORIG[si][bi].push(full);ORIG_H[si][bi].push(th(full));LOW[si][bi].push(norm(full));
+  UADD.hadiths=UADD.hadiths||[];UADD.hadiths.push({s:si,bn,t:full});saveJSON("hadis_uadd",UADD);
+  const btn=$("wsav"+i);if(btn){btn.textContent="✓ Сохранено";btn.disabled=true;btn.style.opacity=".7"}
+  toast("Сохранено в «Найдено в сети»",false);
 }
-function cpWeb(i){const x=WEB_ITEMS[i];if(!x)return;const t=(x.title?x.title+"\n":"")+x.text;window.Android?Android.copy(t):navigator.clipboard&&navigator.clipboard.writeText(t);toast("Скопировано")}
-
-async function searchWeb(){
-  const q=$("q").value.trim();
-  if(!q){toast("Сначала введите запрос в строку поиска");$("q").focus();return}
-  $("parts").style.display="none";$("cl").style.display="";
+function cpWeb(i){const x=WEB_ITEMS[i];if(!x)return;const t=(x.title?x.title+"\n":"")+x.text;window.Android?Android.copy(t):navigator.clipboard&&navigator.clipboard.writeText(t);toast("Скопировано",false)}
+function searchWeb(){
+  const q=$("q").value.trim();if(!q){toast("Сначала введите запрос в поиск",false);$("q").focus();return}
+  let wo=$("wout");
+  if(!wo){m.insertAdjacentHTML("afterbegin",`<div id="wout"></div>`);wo=$("wout")}
   const enc=encodeURIComponent(q),encY=encodeURIComponent("хадис "+q);
-  $("wout").innerHTML=`<div class="wbox"><b>🌐 Ищу в онлайн-базах хадисов…</b><div class="bar" style="margin:6px 0 0"><button onclick="openExt('https://yandex.ru/search/?text=${encY}')">Открыть в Яндексе</button><button onclick="openExt('https://hadis.uk/?s=${enc}')">hadis.uk</button></div></div>`;
+  wo.innerHTML=`<div class="wbox"><b>🌐 Ищу в онлайн-базах…</b><div class="bkbar" style="margin:6px 0 0"><button onclick="openExt('https://yandex.ru/search/?text=${encY}')">Яндекс</button><button onclick="openExt('https://hadis.uk/?s=${enc}')">hadis.uk</button></div></div>`;
   window.scrollTo(0,0);
   const myId="w"+(++webSeq);
-  if(window.Android&&Android.webSearch){
-    Android.webSearch(q,myId);
-  }else{
-    try{
-      const r=await fetch("https://hadis.uk/wp-json/wp/v2/posts?search="+encodeURIComponent(q)+"&per_page=8&_fields=title,content,link");
-      const arr=await r.json();
-      const tmp=document.createElement("div");
-      const items=arr.map(p=>{tmp.innerHTML=p.title.rendered;const title=tmp.textContent.trim();tmp.innerHTML=p.content.rendered;const text=tmp.textContent.trim().slice(0,1800);return{title,text,link:p.link,site:"hadis.uk"}});
-      renderWebResults(items);
-    }catch(e){renderWebResults([],String(e))}
-  }
+  if(window.Android&&Android.webSearch)Android.webSearch(q,myId);
+  else fetch("https://hadis.uk/wp-json/wp/v2/posts?search="+enc+"&per_page=8&_fields=title,content,link").then(r=>r.json()).then(arr=>{const tmp=document.createElement("div");renderWebResults(arr.map(p=>{tmp.innerHTML=p.title.rendered;const title=tmp.textContent.trim();tmp.innerHTML=p.content.rendered;return{title,text:tmp.textContent.trim().slice(0,1800),link:p.link,site:"hadis.uk"}}))}).catch(e=>renderWebResults([],String(e)));
 }
 
-async function go(restoreState){
-  const q=$("q").value.trim();isRnd=false;
-  $("parts").style.display=q?"none":"";
-  $("cl").style.display=q?"":"none";
-  $("wout").innerHTML="";
-  if(!q){$("out").innerHTML="";curItems=[];return}
-  if(!IDX)$("out").innerHTML="<p class='st'>Загрузка базы…</p>";
-  const parts=await ensureData();
-  if($("q").value.trim()!=q)return;
-  if(!restoreState)curLimit=60;
-  const parsed=parseQueryTerms(q);
-  const ws=q.split(/\s+/).filter(Boolean);
-  const qs=ws.map(w=>st(norm(w)));
-  const hiStems=MODE?parsed.terms.map(t=>t[0]):ws.filter(w=>w.length>2).map(w=>st(norm(w)));
-  const hiWords=[...new Set(hiStems)].filter(w=>w.length>=3).map(w=>w.replace(/[.*+?^${}()|[\]\\]/g,"\\$&").replace(/е/g,"[её]"));
-  curRe=hiWords.length?new RegExp("("+hiWords.join("|")+")[а-яёa-z]*","gi"):null;
+function randKey(){for(let t=0;t<60;t++){const k=randKey0();const[a,b]=k.split(".");if(!HID.has(k)&&!DELB.has(D[a].b[b]._orig))return k}return randKey0()}
+function randKey0(){let N=0;D.forEach(S=>S.b.forEach(B=>N+=B.r.length));let r=Math.floor(Math.random()*N);for(let a=0;a<D.length;a++)for(let b=0;b<D[a].b.length;b++){const L=D[a].b[b].r.length;if(r<L)return a+"."+b+"."+r;r-=L}}
+function key(s,b,i){return s+"."+b+"."+i}
+function card(t,s,b,i,q){const h=fmtBody(t,q),k=key(s,b,i),v=V[k];return `<div class="card" data-k="${k}"><div ${OPEN?`onclick="openRec('${k}')" style="cursor:pointer"`:""}>${h}</div><div class="src">${esc(D[s].b[b].n)}</div><div class="act">${TRASH?`<button onclick="restore('${k}')">Восстановить</button>`:`${OPEN?`<button onclick="openRec('${k}')">Открыть</button>`:""}<button onclick="bk_('${k}')">${bm.includes(k)?"★":"☆"}</button><button onclick="openEdit('${k}')" title="Редактировать">✎</button><button onclick="cp('${k}')" title="Копировать">📋</button><button onclick="sh('${k}')" title="Поделиться">↗</button><button onclick="shImg('${k}')" title="Карточка PNG">🖼</button>${v?`<button onclick="vr(this,'${k}')">Варианты (${v.length})</button>`:""}<button class="dl" onclick="delKeys(['${k}'])">✕</button>`}</div></div>`}
+function vr(e,k){const x=e.closest(".card");if(x.querySelector(".var"))return x.querySelectorAll(".var").forEach(n=>n.remove());V[k].forEach(t=>{const d=document.createElement("div");d.className="var";d.textContent=t;x.appendChild(d)})}
+function get(k){const[a,b,c]=k.split(".");return D[a].b[b].r[c]}
+function fullTxt(k){const[a,b]=k.split(".");return get(k)+"\n\n— "+D[a].b[b].n}
+function cp(k){const t=fullTxt(k);window.Android?Android.copy(t):navigator.clipboard&&navigator.clipboard.writeText(t);toast("Скопировано",false)}
+function sh(k){const t=fullTxt(k);if(window.Android&&Android.share)Android.share(t);else if(navigator.share)navigator.share({text:t}).catch(()=>{});else cp(k)}
+function bk_(k){const i=bm.indexOf(k);i<0?bm.push(k):bm.splice(i,1);saveJSON("hadis_bm",bm);const btn=m.querySelector(`.card[data-k="${k}"] .act button[onclick^="bk_"]`);if(btn)btn.textContent=bm.includes(k)?"★":"☆";else route(1)}
 
-  if(MODE){
-    await SEMP;
-    let usedSem=false;
-    if(SEM){
-      try{
-        if(!VECS[0])$("out").innerHTML="<p class='st'>Ищу по описанию…</p>";
-        const qv=Array.from(await SEM.embed(q));
-        if($("q").value.trim()!=q)return;
-        const [v0,v1]=await Promise.all([loadVec(0),loadVec(1)]);
-        const scored=[],cnt=[0,0];
-        [v0,v1].forEach((v,p)=>{
-          const arr=parts[p];const lim=Math.min(arr.length,v.N);
-          const Dm=v.Dm;
-          for(let n=0;n<lim;n++){
-            if(arr[n].hid)continue;
-            let d=0;const o=n*Dm;for(let j=0;j<Dm;j++)d+=qv[j]*v.q[o+j];
-            const semVal=d*v.sc[n];
-            const lm=lexMatch(arr[n].l,parsed);
-            const hybrid=semVal+0.42*lm.cov+0.18*lm.exactCov+0.12*lm.phrase;
-            scored.push([arr[n],hybrid]);
-          }
-        });
-        scored.sort((a,b)=>b[1]-a[1]);
-        const top=scored.slice(0,220);
-        curItems=top.map(a=>{cnt[a[0].p]++;return a[0]});
-        curCounts=cnt;usedSem=true;
-      }catch(e){SEM=null}
-    }
-    if(!usedSem){
-      const rf=rankFallback(q,parts);
-      curItems=rf.items;curCounts=rf.counts;
-    }
-  }else{
-    const res=[],cnt=[0,0];
-    parts.forEach((arr,p)=>{
-      for(let i=0;i<arr.length;i++){
-        const x=arr[i];if(x.hid)continue;
-        let ok=true;for(let j=0;j<qs.length;j++){if(x.l.indexOf(qs[j])<0){ok=false;break}}
-        if(ok){cnt[p]++;if(res.length<600)res.push(x)}
-      }
-    });
-    curItems=res;curCounts=cnt;
-  }
-  renderResults();
-  if(restoreState&&restoreState.y>0){
-    requestAnimationFrame(()=>requestAnimationFrame(()=>window.scrollTo(0,restoreState.y)));
-  }
+function shImg(k){
+  const[a,b]=k.split("."),raw=get(k),book=D[a].b[b].n;
+  const pal=tmIdx==2?{bg:"#1d1a16",c:"#272320",t:"#e8dfd0",m:"#a09585",a:"#e0a060",b:"#443c32"}:tmIdx==1?{bg:"#ede0c8",c:"#f5ebd6",t:"#302317",m:"#75634f",a:"#8b4d1d",b:"#d7c4a3"}:{bg:"#f6efe0",c:"#fffaf0",t:"#2b2118",m:"#7c6d5a",a:"#9a5b25",b:"#e3d6bd"};
+  const W=1080,pad=80,innerW=W-pad*2,cvs=document.createElement("canvas"),ctx=cvs.getContext("2d");
+  const wrap=(text,font,maxW)=>{ctx.font=font;const out=[];text.split("\n").forEach(par=>{const words=par.split(/\s+/);let line="";words.forEach(w=>{const test=line?line+" "+w:w;if(ctx.measureText(test).width>maxW&&line){out.push(line);line=w}else line=test});if(line)out.push(line)});return out};
+  const bodyFont="36px Georgia, serif",srcFont="italic 28px Georgia, serif";
+  const lines=wrap(raw.length>1400?raw.slice(0,1400)+"…":raw,bodyFont,innerW-60),srcLines=wrap("— "+book,srcFont,innerW-60);
+  const lh=54,H=Math.max(520,pad*2+120+lines.length*lh+srcLines.length*40+60);
+  cvs.width=W;cvs.height=H;ctx.fillStyle=pal.bg;ctx.fillRect(0,0,W,H);
+  ctx.fillStyle=pal.c;ctx.strokeStyle=pal.b;ctx.lineWidth=3;ctx.beginPath();ctx.roundRect(pad-20,pad-20,innerW+40,H-pad*2+40,28);ctx.fill();ctx.stroke();
+  ctx.fillStyle=pal.a;ctx.fillRect(W/2-70,pad+15,140,5);
+  ctx.fillStyle=pal.t;ctx.font=bodyFont;ctx.textBaseline="top";let y=pad+55;lines.forEach(l=>{ctx.fillText(l,pad+10,y);y+=lh});
+  y+=26;ctx.fillStyle=pal.m;ctx.font=srcFont;srcLines.forEach(l=>{ctx.fillText(l,pad+10,y);y+=38});
+  const url=cvs.toDataURL("image/png");
+  if(window.Android&&Android.shareImage)Android.shareImage(url);
+  else{const aEl=document.createElement("a");aEl.href=url;aEl.download="hadis.png";aEl.click();toast("Карточка сохранена",false)}
 }
 
-function openR(p,k){
-  try{
-    sessionStorage.setItem("fromIdx","1");
-    const q=$("q").value.trim();
-    if(q){
-      sessionStorage.setItem("idx_state",JSON.stringify({q,mode:MODE?1:0,limit:curLimit,y:window.scrollY}));
-    }else{
-      sessionStorage.removeItem("idx_state");
-    }
-  }catch(e){}
-  location.href=P[p]+"#rec-"+k.split(".").join("-");
+// Drum picker
+let DM_CTX=null,DM_LAST=-1;
+function openDrum(si,bj,curIdx){
+  const total=D[si].b[bj].r.length,step=total>1500?10:total>300?5:1;
+  DM_CTX={si,bj,total,step};$("dmt").textContent=`Переход (1 — ${total})`;$("dmin").max=total;$("dmin").value=curIdx+1;
+  const vals=[];for(let v=1;v<=total;v+=step)vals.push(v);if(vals[vals.length-1]!==total)vals.push(total);
+  const dr=$("drum");dr.innerHTML=vals.map(v=>`<div data-v="${v}">Хадис № ${v}</div>`).join("");$("dm").style.display="flex";
+  const nearest=Math.round(curIdx/step);dr.scrollTop=nearest*42;DM_LAST=nearest;
+  dr.onscroll=()=>{const idx=Math.round(dr.scrollTop/42);if(idx!==DM_LAST&&idx>=0&&idx<vals.length){DM_LAST=idx;haptic();$("dmin").value=vals[idx]}};
 }
+$("dmgo").onclick=()=>{if(!DM_CTX)return;const n=Math.min(DM_CTX.total,Math.max(1,parseInt($("dmin").value,10)||1));closeMod("dm");nav(`#rec-${DM_CTX.si}-${DM_CTX.bj}-${n-1}`)};
+$("dm0").onclick=()=>{if(!DM_CTX)return;closeMod("dm");nav(`#book-${DM_CTX.si}-${DM_CTX.bj}`)};
+$("dm1").onclick=()=>{if(!DM_CTX)return;closeMod("dm");nav(`#rec-${DM_CTX.si}-${DM_CTX.bj}-${DM_CTX.total-1}`)};
+$("dmx").onclick=()=>closeMod("dm");
 
-async function rnd(){
-  $("q").value="";isRnd=true;$("parts").style.display="none";$("cl").style.display="";$("wout").innerHTML="";
-  if(!IDX)$("out").innerHTML="<p class='st'>Загрузка…</p>";
-  const parts=await ensureData();
-  const arr=parts[0];let x=arr[0];
-  for(let t=0;t<40;t++){const c=arr[Math.floor(Math.random()*arr.length)];if(!c.hid){x=c;break}}
-  $("out").innerHTML=`<div class="card"><div>${fmtSnip(x.t,null)}</div><div class="src">${esc(x.s)} · ${esc(x.b)}</div><div class="act"><button onclick="openR(0,'${x.k}')">Открыть в книге</button></div></div><div class="bar"><button onclick="rnd()">Ещё один</button><button onclick="clearView()">Закрыть</button></div>`;
-}
-
-function clearView(){
-  $("q").value="";isRnd=false;curItems=[];$("out").innerHTML="";$("wout").innerHTML="";$("parts").style.display="";$("cl").style.display="none";
-  try{sessionStorage.removeItem("idx_state")}catch(e){}
-}
-
-$("rb").onclick=rnd;
-$("ws").onclick=searchWeb;
-$("cl").onclick=clearView;
-$("q").oninput=()=>{clearTimeout(tt);tt=setTimeout(()=>go(false),180)};
-$("sm").onclick=()=>{MODE=!MODE;$("sm").style.background=MODE?"var(--h)":"";$("q").placeholder=MODE?"Опишите своими словами, что помните…":"Быстрый поиск по обеим частям…";if($("q").value.trim())go(false)};
-
-window.__onBack=()=>{
-  if($("q").value.trim()||isRnd||$("wout").innerHTML){clearView();return}
-  if(window.Android)Android.exit();
+// Add Hadith / Book
+function closeMod(id){$(id).style.display="none"}
+function setAddTab(i){$("tabH").classList.toggle("on",i===0);$("tabB").classList.toggle("on",i===1);$("addH").style.display=i===0?"":"none";$("addB").style.display=i===1?"":"none"}
+function fillBookSelect(si,selBi){$("ahBk").innerHTML=D[si].b.map((b,j)=>DELB.has(b._orig)?"":`<option value="${j}">${esc(b.n)}</option>`).join("");if(selBi!==undefined)$("ahBk").value=String(selBi)}
+$("add").onclick=()=>{
+  const opts=D.map((s,i)=>`<option value="${i}">${esc(s.n)}</option>`).join("");
+  $("ahSec").innerHTML=opts;$("abSec").innerHTML=opts;
+  const BM=H.match(/^#(sec|book|rec|from)-(\d+)(?:-(\d+))?/);
+  const si=BM?+BM[2]:0,bi=BM&&BM[3]!==undefined?+BM[3]:0;
+  $("ahSec").value=String(si);$("abSec").value=String(si);fillBookSelect(si,bi);
+  $("ahSec").onchange=()=>fillBookSelect(+$("ahSec").value);setAddTab(0);$("am").style.display="flex";
 };
+$("abFile").onchange=e=>{const f=e.target.files&&e.target.files[0];if(!f)return;if(!$("abName").value.trim())$("abName").value=f.name.replace(/\.txt$/i,"");const fr=new FileReader();fr.onload=()=>$("abTxt").value=fr.result;fr.readAsText(f,"utf-8")};
+function saveHadith(){
+  const si=+$("ahSec").value,bi=+$("ahBk").value,nar=$("ahNar").value.trim(),txt=$("ahTxt").value.trim(),src=$("ahSrc").value.trim();
+  if(!txt){toast("Введите текст хадиса",false);return}
+  let full=txt;if(nar)full=(nar.endsWith(":")?nar:nar+":")+"\n"+full;if(src)full=full+"\n"+src;
+  const bn=D[si].b[bi].n;
+  D[si].b[bi].r.push(full);ORIG[si][bi].push(full);ORIG_H[si][bi].push(th(full));LOW[si][bi].push(norm(full));
+  UADD.hadiths=UADD.hadiths||[];UADD.hadiths.push({s:si,bn,t:full});saveJSON("hadis_uadd",UADD);
+  $("ahNar").value="";$("ahTxt").value="";$("ahSrc").value="";closeMod("am");toast("Хадис добавлен",false);
+  nav(`#rec-${si}-${bi}-${D[si].b[bi].r.length-1}`);
+}
+function saveBook(){
+  const si=+$("abSec").value,name=$("abName").value.trim(),raw=$("abTxt").value.trim();
+  if(!name||!raw){toast("Укажите название и текст книги",false);return}
+  let recs=raw.split(/\n\s*\n+/).map(x=>x.trim()).filter(Boolean);
+  if(recs.length===1&&raw.includes("\n"))recs=raw.split("\n").map(x=>x.trim()).filter(x=>x.length>15);
+  const bi=D[si].b.length;
+  D[si].b.push({n:name,_orig:name,r:recs,u:1});ORIG[si].push(recs.slice());ORIG_H[si].push(recs.map(t=>th(t)));LOW[si].push(recs.map(t=>norm(t)));
+  UADD.books=UADD.books||[];UADD.books.push({s:si,n:name,r:recs});saveJSON("hadis_uadd",UADD);
+  $("abName").value="";$("abTxt").value="";$("abFile").value="";closeMod("am");toast(`Книга добавлена (${recs.length} зап.)`,false);
+  nav(`#book-${si}-${bi}`);
+}
 
-try{
-  const raw=sessionStorage.getItem("idx_state");
-  if(raw){
-    sessionStorage.removeItem("idx_state");
-    const stObj=JSON.parse(raw);
-    if(stObj&&stObj.q){
-      $("q").value=stObj.q;
-      if(stObj.mode){MODE=1;$("sm").style.background="var(--h)";$("q").placeholder="Опишите своими словами, что помните…"}
-      if(stObj.limit)curLimit=stObj.limit;
-      go(stObj);
+function list(items,q,renderToPage){
+  CUR_ITEMS=items;CUR_QS=q;
+  const targetPage=renderToPage!==undefined?renderToPage:page;
+  const startIdx=renderToPage!==undefined?0:page*60,endIdx=(targetPage+1)*60;
+  const sl=items.slice(startIdx,endIdx);
+  m.insertAdjacentHTML("beforeend",sl.filter(x=>TRASH||!HID.has(x)).map(x=>card(get(x),...x.split("."),q)).join(""));
+  if(items.length>endIdx)m.insertAdjacentHTML("beforeend",`<button id="mo" style="width:100%">Ещё (${items.length-endIdx})</button>`);
+  const mo=$("mo");if(mo)mo.onclick=()=>{mo.remove();page++;list(items,q)};
+}
+
+function route(){
+  const h=H,q=$("q").value.trim(),qLow=q.toLowerCase(),tm=$("tm").value;
+  page=0;m.innerHTML="";CUR_ITEMS=[];CUR_QS=null;CUR_HEAD="";SELSET.clear();updBar();$("hd").classList.remove("hide");
+  TRASH=h=="#trash";OPEN=!!(q||tm)||h=="#bm"||h=="#rnd"||h.startsWith("#fix");
+  $("q").placeholder=MODE?"Опишите своими словами, что помните…":/^#(rec|book|from)-/.test(h)?"Поиск в этой книге…":/^#sec-/.test(h)?"Поиск в этом разделе…":"Поиск по всей библиотеке…";
+  if(q||tm){
+    const SM=h.match(/^#(sec|book|rec|from)-(\d+)(?:-(\d+))?/),SCX=SM?+SM[2]:-1,BKX=SM&&SM[1]!="sec"&&SM[3]!==undefined?+SM[3]:-1;
+    if(MODE&&SEM&&q){
+      m.innerHTML="<p>Ищу по описанию…</p>";
+      sem(qLow,tm,SCX,BKX).then(r=>{
+        if($("q").value.trim().toLowerCase()!=qLow)return;
+        CUR_HEAD=`<div id="wout"></div><p>Найдено: ${r.k.length} (по описанию и совпадениям)</p>`;m.innerHTML=CUR_HEAD;list(r.k,r.qs);
+      }).catch(()=>{SEM=null;route()});
+      return;
     }
+    const r=find(qLow,tm,SCX,MODE,BKX);
+    CUR_HEAD=`<div id="wout"></div><p>Найдено: ${r.k.length}${MODE?" (лучшие совпадения)":""}</p>`;m.innerHTML=CUR_HEAD;list(r.k,r.qs);return;
   }
-}catch(e){}
+  if(h.startsWith("#fix")){
+    const FM=h.match(/^#fix(?:-(\d+)-(\d+))?/),sc=FM&&FM[1]!==undefined?+FM[1]:-1,bk=FM&&FM[2]!==undefined?+FM[2]:-1;
+    const ks=findSuspicious(sc,bk);
+    CUR_HEAD=`<h2>⚠ Подозрительные и обрывки (${ks.length})</h2><p style="font-size:13px;color:var(--m);margin:-4px 0 10px">Короткие записи, начинающиеся с маленькой буквы или без точки в конце. Нажмите «Открыть», чтобы объединить с соседями.</p>`;
+    m.innerHTML=CUR_HEAD;list(ks,null);return;
+  }
+  if(h=="#rnd"){const k=randKey();CUR_HEAD=`<h2>Случайный хадис</h2>`;m.innerHTML=CUR_HEAD+card(get(k),...k.split("."),null)+`<button style="width:100%" onclick="route()">Ещё один</button>`;CUR_ITEMS=[k];return}
+  if(h=="#trash"){
+    const ks=trashRecs(),bks=[...DELB],mCnt=Object.keys(MRG).length,eCnt=Object.keys(EDITS).length,rCnt=Object.keys(RENAMES).length+Object.keys(MOVES).length;
+    CUR_HEAD=`<h2>Корзина и правки</h2><p style="font-size:13px;color:var(--m);margin:-4px 0 10px">Удалено: ${ks.length} зап., ${bks.length} книг · Склеек: ${mCnt} · Правок: ${eCnt} · Переносов: ${rCnt}</p>`+(pendingSyncCnt()?`<div class="bkbar"><button onclick="openPurgeMod()" style="background:var(--a);color:#fff;border-color:var(--a)">☁️ Сохранить в репозиторий</button><button onclick="copyPurge()">📋 Скопировать</button>${(ks.length||bks.length)?`<button onclick="DELS.clear();DELB.clear();saveDel();scanDel();route()">Восстановить удалённое</button>`:""}</div>`:"<p>Изменений нет.</p>");
+    let bkHtml=bks.map(n=>`<div class="card it"><span>📕 ${esc(n)}</span><button onclick="restoreBook('${esc(n).replace(/'/g,"\\'")}')">Восстановить</button></div>`).join("");
+    m.innerHTML=CUR_HEAD+bkHtml;list(ks,null);return;
+  }
+  if(h=="#bm"){CUR_HEAD=`<p>Закладки: ${bm.length}</p><button onclick="nav('#trash')">🗑 Корзина и правки (${pendingSyncCnt()})</button>`;m.innerHTML=CUR_HEAD;list(bm,null);return}
+  if(h.startsWith("#sec-")){
+    const si=+h.slice(5),s=D[si];
+    m.innerHTML=`<h2>${esc(s.n)}</h2>`+s.b.map((b,j)=>DELB.has(b._orig)?"":`<div class="card it" onclick="openBook(${si},${j})"><span>${DONE.has(b._orig)?'<span class="done-b">✓</span>':""}${esc(b.n)}</span><small>${bc(si,j)}</small></div>`).join("");
+    return;
+  }
+  const BM=h.match(/^#(book|rec|from)-(\d+)-(\d+)(?:-(\d+))?/);
+  if(BM){
+    const a=+BM[2],b=+BM[3],bk=D[a].b[b],t=BM[4]===undefined?0:+BM[4],s0=BM[1]=="rec"?Math.max(0,t-10):t;
+    saveJSON("hadis_lr",{h:`#rec-${a}-${b}-${t}`,n:bk.n,s:D[a].n});
+    const drumBtn=bk.r.length>15?`<button onclick="openDrum(${a},${b},${t})">🎡 ${t+1}/${bk.r.length}</button>`:"";
+    const isD=DONE.has(bk._orig);
+    m.innerHTML=`<h2 style="margin-bottom:8px">${esc(bk.n)}</h2><div class="bkbar">${drumBtn}<button class="${isD?"ok-on":""}" onclick="toggleDone(${a},${b})">${isD?"✓ Проверено":"Отметить ✓"}</button><button onclick="nav('#fix-${a}-${b}')">⚠ Обрывки</button><button onclick="openBookMod(${a},${b})">⚙ Книга</button></div>`+(s0>0?`<button style="width:100%;margin-bottom:10px" onclick="nav('#from-${a}-${b}-${Math.max(0,s0-40)}')">↑ Показать раньше</button>`:"");
+    list(bk.r.map((_,i)=>key(a,b,i)).slice(s0),null);
+    if(BM[1]=="rec"){const el=m.querySelector(`[data-k="${a}.${b}.${t}"]`);if(el){el.style.outline="3px solid var(--a)";setTimeout(()=>el.scrollIntoView({block:"start"}),0)}}
+    return;
+  }
+  let contHtml="";const lr=loadJSON("hadis_lr",null);if(lr&&lr.h)contHtml=`<div class="cont" onclick="nav('${lr.h}')"><div><b>Продолжить чтение</b><span>${esc(lr.n)}</span></div><small>→</small></div>`;
+  const pc=pendingSyncCnt(),totR=D.reduce((a,s,i)=>a+s.b.reduce((n,b,j)=>n+bc(i,j),0),0);
+  m.innerHTML=contHtml+D.map((s,i)=>`<div class="card it" onclick="nav('#sec-${i}')"><span>${esc(s.n)}</span><small>${s.b.reduce((n,b,j)=>n+bc(i,j),0)}</small></div>`).join("")+(pc?`<button style="width:100%;margin-bottom:10px" onclick="nav('#trash')">🗑 Корзина и правки (${pc})</button>`:"")+`<p style="text-align:center;color:var(--m);font-size:13px">Всего записей: ${totR}${window.Android&&Android.version?" · Версия "+Android.version():""}</p>`;
+}
 
-setTimeout(()=>ensureData().catch(()=>{}),250);
-if(window.Android&&Android.version)$('ver').textContent='Версия '+Android.version();
+function openBook(si,bj){SAVED_STACK.push({type:"sec",h:H,y:window.scrollY});nav("#book-"+si+"-"+bj)}
+function openRec(k){const[a,b,i]=k.split(".");SAVED_STACK.push({type:"list",h:H,q:$("q").value,tm:$("tm").value,mode:MODE,page:page,items:CUR_ITEMS.slice(),qs:CUR_QS,head:CUR_HEAD,y:window.scrollY});nav("#rec-"+a+"-"+b+"-"+i)}
+function nav(h){H=h;window.scrollTo(0,0);history.replaceState({a:1},"",h);$("q").value="";$("tm").value="";route()}
+function restoreSaved(S){
+  H=S.h;history.replaceState({a:1},"",H);
+  if(S.type==="list"){
+    $("q").value=S.q;$("tm").value=S.tm;MODE=S.mode;$("sm").style.background=MODE?"var(--h)":"";
+    page=S.page;TRASH=H=="#trash";OPEN=!!(S.q.trim()||S.tm)||H=="#bm"||H=="#rnd"||H.startsWith("#fix");
+    m.innerHTML=S.head;
+    if(H=="#rnd"&&S.items.length){const k=S.items[0];m.innerHTML=S.head+card(get(k),...k.split("."),null)+`<button style="width:100%" onclick="route()">Ещё один</button>`;CUR_ITEMS=S.items}
+    else list(S.items,S.qs,S.page);
+  }else{$("q").value="";$("tm").value="";route()}
+  requestAnimationFrame(()=>requestAnimationFrame(()=>window.scrollTo(0,S.y)));
+}
 
-const REPO="Islam2340/Hadis-books";
+$("q").oninput=()=>{clearTimeout(window.tt);window.tt=setTimeout(route,180)};
+$("tm").onchange=()=>route();
+$("bk").onclick=()=>nav("#bm");$("rd").onclick=()=>nav("#rnd");$("fix").onclick=()=>nav("#fix");$("ws").onclick=searchWeb;
+$("th").onclick=()=>{tmIdx=(tmIdx+1)%3;try{localStorage.setItem("hadis_th",tmIdx)}catch(e){}applyPrefs()};
+$("fz").onclick=()=>{fs=fs%3+1;try{localStorage.setItem("hadis_fs",fs)}catch(e){}applyPrefs()};
+
+history.replaceState({b:1},"",H);history.pushState({a:1},"",H);
+let EX=0;
+function handleBack(){
+  for(const id of ["dm","em","bm","am","gm","ov"]){if($(id).style.display==="flex"){closeMod(id);return}}
+  if(SEL){$("sl").click();return}
+  if(SAVED_STACK.length){restoreSaved(SAVED_STACK.pop());return}
+  if($("q").value||$("tm").value){$("q").value="";$("tm").value="";route();return}
+  if(/^#(book|rec|from)-/.test(H)){nav("#sec-"+H.split("-")[1]);return}
+  if(H!="#home"){nav("#home");return}
+  $("ov").style.display="flex";
+}
+window.__onBack=handleBack;
+window.addEventListener("popstate",()=>{if(EX)return;history.pushState({a:1},"",H);handleBack()});
+
+m.addEventListener("click",e=>{if(!SEL)return;const c=e.target.closest(".card[data-k]");if(!c)return;e.stopPropagation();e.preventDefault();const k=c.dataset.k;SELSET.has(k)?SELSET.delete(k):SELSET.add(k);c.classList.toggle("on");updBar()},true);
+$("sl").onclick=()=>{SEL=!SEL;document.body.classList.toggle("sel",SEL);$("sl").style.background=SEL?"var(--h)":"";SELSET.clear();m.querySelectorAll(".card.on").forEach(c=>c.classList.remove("on"));updBar()};
+$("sx").onclick=()=>$("sl").click();
+$("sa").onclick=()=>{m.querySelectorAll(".card[data-k]").forEach(c=>{SELSET.add(c.dataset.k);c.classList.add("on")});updBar()};
+$("smg").onclick=()=>{if(SELSET.size<2)return;mergeKeys([...SELSET]);SELSET.clear();updBar()};
+let arm=0;$("sd").onclick=()=>{if(!SELSET.size)return;if(!arm){arm=1;$("sd").textContent="Точно удалить "+SELSET.size+"?";setTimeout(()=>{arm=0;$("sd").textContent="Удалить"},4000);return}arm=0;$("sd").textContent="Удалить";delKeys([...SELSET]);SELSET.clear();updBar()};
+$("sm").onclick=()=>{MODE=!MODE;$("sm").style.background=MODE?"var(--h)":"";$("q").placeholder=MODE?"Опишите своими словами, что помните…":"Поиск по всей библиотеке…";route()};
+$("st").onclick=()=>closeMod("ov");
+$("ex").onclick=()=>{if(window.Android)return Android.exit();EX=1;history.go(-2);setTimeout(()=>window.close(),300)};
+
+// In-app updater
 let updSeq=0,updManual=false;
 function handleUpdData(j,manual){
-  const box=$("upb");
-  const tag=(j.tag_name||"").trim();
-  const m=tag.match(/(\d+)$/);
-  const remoteVc=m?parseInt(m[1],10):0;
+  const box=$("upb"),tag=(j.tag_name||"").trim(),mt=tag.match(/(\d+)$/),remoteVc=mt?parseInt(mt[1],10):0;
   const curVc=(window.Android&&Android.versionCode)?Android.versionCode():0;
   const asset=(j.assets||[]).find(a=>a.name&&a.name.endsWith(".apk"));
   if(asset&&remoteVc>curVc){
     box.style.display="block";
-    box.innerHTML=`<div><b>Доступно обновление ${esc(tag)}</b> <small>(у вас 1.${curVc})</small></div><div style="margin-top:6px;display:flex;gap:8px;align-items:center"><button id="doUpd" style="background:var(--a);color:#fff;border-color:var(--a)">Скачать и установить</button><button onclick="$('upb').style.display='none'">Позже</button></div>`;
-    $("doUpd").onclick=()=>{
-      if(window.Android&&Android.installUpdate){
-        box.innerHTML=`<div id="upst">Загрузка обновления: 0%</div>`;
-        Android.installUpdate(asset.browser_download_url);
-      }else{
-        location.href=asset.browser_download_url;
-      }
-    };
+    box.innerHTML=`<div><b>Доступно обновление ${esc(tag)}</b> <small>(у вас 1.${curVc})</small></div><div style="margin-top:6px;display:flex;gap:8px"><button id="doUpd" style="background:var(--a);color:#fff;border-color:var(--a)">Скачать</button><button onclick="$('upb').style.display='none'">Позже</button></div>`;
+    $("doUpd").onclick=()=>{if(window.Android&&Android.installUpdate){box.innerHTML=`<div id="upst">Загрузка: 0%</div>`;Android.installUpdate(asset.browser_download_url)}else location.href=asset.browser_download_url};
   }else if(manual){
-    box.style.display="block";
-    box.innerHTML=`У вас последняя версия (1.${curVc}, на сервере ${esc(tag||"—")}). <button onclick="$('upb').style.display='none'" style="margin-left:8px;padding:3px 8px">Ок</button>`;
+    box.style.display="block";box.innerHTML=`Последняя версия (1.${curVc}, на сервере ${esc(tag||"—")}). <button onclick="$('upb').style.display='none'" style="margin-left:6px;padding:2px 8px">Ок</button>`;
   }
 }
 window.__updRes=(id,b64)=>{
   if(id!=="u"+updSeq)return;
-  try{
-    const r=JSON.parse(decodeB64Utf8(b64));
-    if(r.ok&&r.data)handleUpdData(r.data,updManual);
-    else if(updManual){const box=$("upb");box.style.display="block";box.innerHTML=`Не удалось проверить обновление: ${esc(r.err||"ошибка сети")} <button onclick="$('upb').style.display='none'" style="margin-left:8px;padding:3px 8px">Ок</button>`}
-  }catch(e){
-    if(updManual){const box=$("upb");box.style.display="block";box.textContent="Ошибка: "+e}
-  }
+  try{const r=JSON.parse(decodeB64Utf8(b64));if(r.ok&&r.data)handleUpdData(r.data,updManual);else if(updManual){const box=$("upb");box.style.display="block";box.innerHTML=`Ошибка: ${esc(r.err||"сеть")} <button onclick="$('upb').style.display='none'" style="margin-left:6px;padding:2px 8px">Ок</button>`}}catch(e){}
 };
 async function checkUpd(manual){
-  const box=$("upb");updManual=!!manual;
-  if(manual){box.style.display="block";box.textContent="Проверяю обновления…"}
+  const box=$("upb");updManual=!!manual;if(manual){box.style.display="block";box.textContent="Проверяю обновления…"}
   const myId="u"+(++updSeq);
-  if(window.Android&&Android.checkUpdate){
-    Android.checkUpdate(REPO,myId);
-    return;
-  }
-  try{
-    const r=await fetch(`https://api.github.com/repos/${REPO}/releases/latest`,{cache:"no-store"});
-    if(!r.ok)throw new Error("HTTP "+r.status);
-    handleUpdData(await r.json(),manual);
-  }catch(e){
-    if(manual){box.style.display="block";box.innerHTML=`Не удалось проверить обновление: ${esc(String(e.message||e))} <button onclick="$('upb').style.display='none'" style="margin-left:8px;padding:3px 8px">Ок</button>`}
-  }
+  if(window.Android&&Android.checkUpdate){Android.checkUpdate(REPO,myId);return}
+  try{const r=await fetch(`https://api.github.com/repos/${REPO}/releases/latest`,{cache:"no-store"});if(!r.ok)throw new Error("HTTP "+r.status);handleUpdData(await r.json(),manual)}catch(e){if(manual){box.style.display="block";box.textContent="Ошибка: "+e}}
 }
-window.__updProg=p=>{const el=$("upst");if(el)el.textContent=p>=100?"Загрузка завершена, открываю установщик…":`Загрузка обновления: ${p}%`};
+window.__updProg=p=>{const el=$("upst");if(el)el.textContent=p>=100?"Открываю установщик…":`Загрузка: ${p}%`};
 window.__updErr=e=>{const box=$("upb");if(box){box.style.display="block";box.textContent="Ошибка загрузки: "+e}};
 $("upd").onclick=()=>checkUpd(true);
 if(window.Android)setTimeout(()=>checkUpd(false),2000);
+
+init().catch(e=>m.textContent="Ошибка: "+e);
 </script></body></html>
