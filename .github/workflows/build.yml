@@ -13,7 +13,7 @@ jobs:
       - uses: actions/setup-node@v4
         with:
           node-version: 20
-      - name: Auto-purge & clean Arabic-only cards
+      - name: Unify, auto-purge & clean database
         run: |
           cd tools && node purge.mjs --auto
           cd ..
@@ -21,7 +21,7 @@ jobs:
             git config user.name "github-actions[bot]"
             git config user.email "github-actions[bot]@users.noreply.github.com"
             git add -A
-            git commit -m "Auto-clean database [skip ci]"
+            git commit -m "Auto-clean unified database [skip ci]"
             git push
           fi
       - name: Restore model cache
@@ -34,32 +34,19 @@ jobs:
         id: vec
         uses: actions/cache/restore@v4
         with:
-          path: |
-            app/src/main/assets/vectors1.bin
-            app/src/main/assets/vectors2.bin
-          key: vec-${{ hashFiles('app/src/main/assets/data1.bin', 'app/src/main/assets/data2.bin') }}
+          path: app/src/main/assets/vectors.bin
+          key: vec-unified-${{ hashFiles('app/src/main/assets/data.bin') }}
       - name: Install tools
         run: cd tools && npm install
-      - name: Compute vectors part 1
+      - name: Compute unified vectors
         if: steps.vec.outputs.cache-hit != 'true'
-        run: cd tools && node embed.mjs ../app/src/main/assets/data1.bin ../app/src/main/assets/vectors1.bin
-      - name: Save vectors 1 right away
-        if: always() && steps.vec.outputs.cache-hit != 'true' && hashFiles('app/src/main/assets/vectors1.bin') != ''
+        run: cd tools && node embed.mjs ../app/src/main/assets/data.bin ../app/src/main/assets/vectors.bin
+      - name: Save vectors cache
+        if: always() && steps.vec.outputs.cache-hit != 'true' && hashFiles('app/src/main/assets/vectors.bin') != ''
         uses: actions/cache/save@v4
         with:
-          path: app/src/main/assets/vectors1.bin
-          key: vec1-${{ hashFiles('app/src/main/assets/data1.bin') }}
-      - name: Compute vectors part 2
-        if: steps.vec.outputs.cache-hit != 'true'
-        run: cd tools && node embed.mjs ../app/src/main/assets/data2.bin ../app/src/main/assets/vectors2.bin
-      - name: Save both vectors
-        if: always() && steps.vec.outputs.cache-hit != 'true' && hashFiles('app/src/main/assets/vectors1.bin') != '' && hashFiles('app/src/main/assets/vectors2.bin') != ''
-        uses: actions/cache/save@v4
-        with:
-          path: |
-            app/src/main/assets/vectors1.bin
-            app/src/main/assets/vectors2.bin
-          key: vec-${{ hashFiles('app/src/main/assets/data1.bin', 'app/src/main/assets/data2.bin') }}
+          path: app/src/main/assets/vectors.bin
+          key: vec-unified-${{ hashFiles('app/src/main/assets/data.bin') }}
       - name: Save model cache
         if: always() && steps.mod.outputs.cache-hit != 'true' && hashFiles('tools/models/**') != ''
         uses: actions/cache/save@v4
